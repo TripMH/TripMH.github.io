@@ -55,6 +55,57 @@ html.light mark{background:rgba(217,119,6,.22)}
    
 /* הסתרת אלמנטים (לכיווץ ימים במסלול) */
 .hidden { display: none !important; }
+
+/* סרגל וכפתור פתיחה/סגירה אחיד לכל לשונית */
+.panel-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 8px;
+  gap: 8px;
+}
+.panel-toolbar-info {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.toggle-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-glow);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s, transform .1s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle-all-btn:hover { opacity: 0.9; }
+.toggle-all-btn:active { transform: scale(0.96); }
+.toggle-all-btn.is-open {
+  background: var(--bg-muted);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+.toggle-all-btn.is-open:hover {
+  color: var(--text);
+  border-color: var(--accent-border);
+}
+.toggle-all-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  transition: transform .22s ease;
+}
+.toggle-all-btn.is-open svg {
+  transform: rotate(180deg);
+}
    
 /* =========================================================
    LAYOUT
@@ -2216,6 +2267,49 @@ function exportJSON(data, completedIds, bookedIds) {
    RENDER HELPERS
 ========================================================= */
 window.openGroups = window.openGroups || new Set();
+
+window.syncToggleAllBtn = function(panel) {
+  if (!panel) return;
+  const btn = panel.querySelector('.toggle-all-btn');
+  if (!btn) return;
+  const groupEls = panel.querySelectorAll('.agenda-day-group');
+  const anyOpen = Array.from(groupEls).some(g => {
+    const list = g.querySelector('.cards-list');
+    return list && !list.classList.contains('hidden');
+  });
+  btn.classList.toggle('is-open', anyOpen);
+  btn.setAttribute('aria-expanded', String(anyOpen));
+  btn.title = anyOpen ? 'סגור את כל הקבוצות בלשונית זו' : 'פתח את כל הקבוצות בלשונית זו';
+  const lbl = btn.querySelector('.toggle-all-lbl');
+  if (lbl) lbl.textContent = anyOpen ? 'סגור הכל' : 'פתח הכל';
+};
+
+window.toggleAllGroups = function(btn) {
+  const panel = btn.closest('[id^="panel-"]');
+  if (!panel) return;
+  const groupEls = panel.querySelectorAll('.agenda-day-group');
+  const anyOpen = Array.from(groupEls).some(g => {
+    const list = g.querySelector('.cards-list');
+    return list && !list.classList.contains('hidden');
+  });
+  groupEls.forEach(g => {
+    const list = g.querySelector('.cards-list');
+    const pb = g.querySelector('.progress-bar-wrap');
+    const gid = g.getAttribute('data-group-id');
+    if (anyOpen) {
+      if (list) list.classList.add('hidden');
+      if (pb) pb.classList.add('hidden');
+      if (gid && window.openGroups) window.openGroups.delete(gid);
+    } else {
+      if (list) list.classList.remove('hidden');
+      if (pb) pb.classList.remove('hidden');
+      if (gid && window.openGroups) window.openGroups.add(gid);
+    }
+  });
+  window.syncToggleAllBtn(panel);
+  persistState();
+};
+
 window.toggleGroup = function(el) {
   const parent = el.parentElement;
   const list = parent.querySelector('.cards-list');
@@ -2229,6 +2323,7 @@ window.toggleGroup = function(el) {
   } else {
       window.openGroups.add(groupId);
   }
+  window.syncToggleAllBtn(parent.closest('[id^="panel-"]'));
   persistState();
 };
 
@@ -2245,6 +2340,7 @@ function svgIcon(name) {
     warn:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     edit:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
     chev:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`,
+    chevronsDown:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 6 12 11 17 6"/><polyline points="7 13 12 18 17 13"/></svg>`,
     check:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>`,
     money:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a3 3 0 0 1 5 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     map:     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>`,
@@ -2437,6 +2533,7 @@ window.scrollToItem = function(id) {
           const gId = dayGroup.getAttribute('data-group-id');
           if (gId && window.openGroups) {
               window.openGroups.add(gId);
+              window.syncToggleAllBtn(dayGroup.closest('[id^="panel-"]'));
               persistState();
           }
       }
@@ -2825,10 +2922,29 @@ function renderPanel(items, groupKey, addLabel, addType, q) {
     groups.get(k).push(i);
   });
 
-  let html = '', colorIdx = 0;
+  const anyOpen = Array.from(groups.keys()).some(k => {
+    const gid = addType + '_' + k;
+    return (Boolean(q) && q !== '__all__') || (window.openGroups && window.openGroups.has(gid));
+  });
+  const unitMap = {
+    itinerary:  groups.size === 1 ? 'יום' : 'ימים',
+    option:     groups.size === 1 ? 'קבוצה' : 'קבוצות',
+    tip:        groups.size === 1 ? 'נושא' : 'נושאים',
+    checklist:  groups.size === 1 ? 'קטגוריה' : 'קטגוריות',
+    dictionary: groups.size === 1 ? 'קטגוריה' : 'קטגוריות',
+  };
+  let html = `
+<div class="panel-toolbar">
+  <span class="panel-toolbar-info">${groups.size} ${unitMap[addType] || 'קבוצות'}</span>
+  <button type="button" class="toggle-all-btn${anyOpen ? ' is-open' : ''}" onclick="window.toggleAllGroups(this)" aria-expanded="${anyOpen}" title="${anyOpen ? 'סגור את כל הקבוצות בלשונית זו' : 'פתח את כל הקבוצות בלשונית זו'}">
+    ${svgIcon('chevronsDown')}
+    <span class="toggle-all-lbl">${anyOpen ? 'סגור הכל' : 'פתח הכל'}</span>
+  </button>
+</div>`;
+  let colorIdx = 0;
   groups.forEach((arr, key) => {
     // יצירת מזהה ייחודי ובדיקה אם הרשימה פתוחה בזיכרון הגלובלי
-    const groupId = addType + '_' + escHtml(key);
+    const groupId = addType + '_' + key;
     let isHidden = (!q || q === '__all__') ? 'hidden' : ''; 
     if (window.openGroups && window.openGroups.has(groupId)) {
         isHidden = '';
@@ -2866,7 +2982,7 @@ function renderPanel(items, groupKey, addLabel, addType, q) {
     }
 
    html += `
-<div class="agenda-day-group" data-group-id="${groupId}">
+<div class="agenda-day-group" data-group-id="${escHtml(groupId)}">
   <div class="section-header" style="cursor:pointer; border-right-color: ${color}; background: linear-gradient(to left, color-mix(in srgb,${color} 12%, var(--bg)), var(--bg));" onclick="window.toggleGroup(this)">
     <div class="section-header-left">
       <span class="section-header-title">${hlHtml(key,q)}</span>
@@ -2927,13 +3043,7 @@ function renderCalendarPanel(items, q) {
      const daysMap = monthData.days;
 
     html += `<div class="cal-month-block">`;
-     html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <h3 style="margin-bottom:0;">${svgIcon('calendar')} ${monthNames[m]} ${y}</h3>
-                <div style="display:flex; gap:6px;">
-<button onclick="document.querySelectorAll('.agenda-day-group .cards-list, .agenda-day-group .progress-bar-wrap').forEach(el => el.classList.add('hidden')); if(window.openGroups) window.openGroups.clear(); persistState();" style="background:var(--bg-muted); color:var(--text-muted); border:1px solid var(--border); border-radius:var(--r-sm); padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit;">כווץ הכל</button>
-                  <button onclick="document.querySelectorAll('.agenda-day-group').forEach(g => { g.querySelectorAll('.cards-list, .progress-bar-wrap').forEach(el => el.classList.remove('hidden')); const gid = g.getAttribute('data-group-id'); if(gid && window.openGroups) window.openGroups.add(gid); }); persistState();" style="background:var(--accent-glow); color:var(--accent); border:1px solid var(--accent-border); border-radius:var(--r-sm); padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; font-family:inherit;">הרחב הכל</button>
-                </div>
-              </div>`;
+     html += `<h3>${svgIcon('calendar')} ${monthNames[m]} ${y}</h3>`;
      html += `<div class="cal-grid">`;
      
      dayNames.forEach(dn => {
