@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tripmh-offline-v48';
+const CACHE_NAME = 'tripmh-offline-v49';
 
 // אירוע ההתקנה - משתלט מיד בלי לחכות
 self.addEventListener('install', event => {
