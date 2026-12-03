@@ -787,10 +787,17 @@ input:checked + .b-slider:before { transform: translateX(14px); background-color
     align-items: start;
   }
   #panel-tips .cards-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 16px;
-    align-items: start;
+  }
+  #panel-tips .tip-links-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  #panel-options .cards-list > :only-child,
+  #panel-checklist .cards-list > :only-child,
+  #panel-dictionary .cards-list > :only-child {
+    grid-column: 1 / -1;
   }
   #panel-dictionary .cards-list {
     display: grid;
