@@ -1,46 +1,68 @@
-const CACHE_NAME = 'tripmh-offline-v49';
+// TripMH Service Worker v51 — Offline Ready, Auth-Safe & Clean Ad-Shield
+const CACHE_NAME = 'tripmh-offline-v51';
+const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
-// אירוע ההתקנה - משתלט מיד בלי לחכות
+const AD_BLOCK_HOSTS = [
+  'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
+  'adservice.google.com', '2mdn.net', 'taboola.com', 'outbrain.com',
+  'criteo.com', 'adnxs.com', 'pubmatic.com', 'rubiconproject.com'
+];
+
+function isBlockedAdUrl(url) {
+  const host = url.hostname.toLowerCase();
+  return AD_BLOCK_HOSTS.some(h => host === h || host.endsWith('.' + h));
+}
+
 self.addEventListener('install', event => {
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(
+        CORE_ASSETS.map(async url => {
+          const res = await fetch(new Request(url, { cache: 'no-cache' }));
+          if (res && res.ok) await cache.put(url, res.clone());
+        })
+      )
+    )
+  );
 });
 
-// אירוע ההפעלה - מנקה קאשים ישנים
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-      );
-    })
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// אירוע השליפה (Fetch) - אסטרטגיית "Stale-While-Revalidate" (מונע קיפאון)
 self.addEventListener('fetch', event => {
-  // מתעלמים לחלוטין מבקשות חיצוניות (כמו גוגל מפות או הקראה) כדי לא לתקוע את האפליקציה באופליין
-  if (!event.request.url.startsWith(self.location.origin)) {
-      return;
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+
+  if (isBlockedAdUrl(url)) {
+    event.respondWith(new Response(null, { status: 204, statusText: 'Blocked by AdShield' }));
+    return;
   }
 
+  // מתעלם מבקשות חיצוניות ומנתיבי אימות Firebase כדי לא לשבש התחברות/מפות/הקראה
+  if (url.origin !== self.location.origin || url.pathname.includes('/__/')) return;
+
   event.respondWith(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.match(event.request).then(cachedResponse => {
-        const fetchPromise = fetch(event.request).then(networkResponse => {
-          // ברגע שיש אינטרנט, שומרים עותק חדש לקאש מאחורי הקלעים
+    caches.open(CACHE_NAME).then(async cache => {
+      const cachedResponse = await cache.match(event.request);
+      const fetchPromise = fetch(event.request).then(networkResponse => {
+        if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
           cache.put(event.request, networkResponse.clone());
-          return networkResponse;
-        }).catch(() => {
-          // אם אין אינטרנט והקריאה נכשלה, נחזיר את העמוד הראשי (מונע קריסות בניווט)
-          if (event.request.mode === 'navigate') {
-            return cache.match('./index.html');
-          }
-        });
-        
-        // הסוד פה: מחזירים מיד את מה שיש בקאש (אם יש) ולא מחכים לרשת בכלל!
-        return cachedResponse || fetchPromise;
+        }
+        return networkResponse;
+      }).catch(async () => {
+        if (event.request.mode === 'navigate') {
+          return (await cache.match('./index.html')) || (await cache.match('./'));
+        }
+        return cachedResponse || Response.error();
       });
+
+      return cachedResponse || fetchPromise;
     })
   );
 });
