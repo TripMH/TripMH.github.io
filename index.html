@@ -1096,6 +1096,11 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
           <div class="dot"></div>
           <span id="pill-text">0/0</span>
         </div>
+        <button class="icon-btn" id="btn-install-pwa" aria-label="התקן אפליקציה" title="התקן TripMH כאפליקציה" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+        </button>
         <button class="icon-btn" id="btn-theme" aria-label="שנה ערכת צבעים">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
@@ -1219,8 +1224,8 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
       </div>
       <div class="stat-item purple" onclick="window.showBudgetBreakdown()" title="הצג פירוט תקציב מלא">
         <span class="stat-num" id="stat-budget">0</span>
-        <span class="stat-lbl" style="display:flex;align-items:center;gap:4px">
-            תקציב (₪)
+        <span class="stat-lbl" data-cms-preserve-children="1" style="display:flex;align-items:center;gap:4px">
+            <span class="cms-text-slot">תקציב (₪)</span>
             <button onclick="event.stopPropagation(); window.editPrepaidExpenses()" style="background:none;border:none;cursor:pointer;color:inherit;padding:2px;display:flex;align-items:center;opacity:0.7" title="הוסף/ערוך הוצאות קבועות מראש (טיסות/מלונות)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
@@ -1776,10 +1781,7 @@ window.showBudgetBreakdown = function() {
     let itineraryCosts = [];
     let optionsCosts = [];
     
-    const extractCost = (item) => {
-        let match = (item.cost || '').replace(/,/g, '').match(/\d+(\.\d+)?/);
-        return match ? parseFloat(match[0]) : 0;
-    };
+    const extractCost = (item) => extractNisCost(item.rawCostStr || item.cost);
 
     state.data.itinerary.forEach(i => {
         let c = extractCost(i);
@@ -2315,11 +2317,26 @@ function buildMapUrl(item, prevItem) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dest)}`;
 }
 
+function extractNisCost(raw) {
+  const s = String(raw || '').replace(/,/g, '').trim();
+  if (!s || /^(חינם|free|0)$/i.test(s)) return 0;
+  const nisBefore = s.match(/₪\s*(\d+(?:\.\d+)?)/);
+  if (nisBefore) return parseFloat(nisBefore[1]);
+  const nisAfter = s.match(/(\d+(?:\.\d+)?)\s*(?:₪|ש["״']?ח|שקלים|שקל)/);
+  if (nisAfter) return parseFloat(nisAfter[1]);
+  // אם אין סימון מטבע — לוקח את המספר הראשון (אך נמנע מלספור ין/מטבע זר טהור כשקלים אם מצוין ¥)
+  if (/¥|jpy|ין/i.test(s)) return 0;
+  const fallback = s.match(/(\d+(?:\.\d+)?)/);
+  return fallback ? parseFloat(fallback[1]) : 0;
+}
+
 function formatCost(s) {
   if (!s) return '';
-  const c = s.replace(/[₪]/g,'').replace(/ש"ח/g,'').replace(/שקלים/g,'').replace(/שקל/g,'').trim();
-  if (/^(חינם|free|0)$/i.test(c)) return 'חינם';
-  if (!/\d/.test(c)) return c; 
+  const raw = String(s).trim();
+  if (/^(חינם|free|0)$/i.test(raw)) return 'חינם';
+  if (!/\d/.test(raw)) return raw;
+  if (/[₪¥$€]/.test(raw)) return raw;
+  const c = raw.replace(/ש["״']?ח/g, '').replace(/שקלים/g, '').replace(/שקל/g, '').trim();
   return '₪' + c;
 }
 function formatTime(s) {
@@ -3813,11 +3830,13 @@ const qfTermsMap = {
           const filterVal = val.replace('__qf__', '').trim();
           const searchTerms = qfTermsMap[filterVal] || [filterVal];
           count = allItemsForCount.filter(i => {
-              // גם בספירת התגים שלמעלה, אנחנו סופרים נטו לפי קטגוריה!
               const categoryText = getCategoryFilterText(i);
               if (!categoryText) return false;
               return searchTerms.some(term => categoryText.includes(term.toLowerCase()));
           }).length;
+      } else if (val) {
+          const low = val.toLowerCase();
+          count = allItemsForCount.filter(i => Object.values(i).some(v => String(v).toLowerCase().includes(low))).length;
       }
 
       btn.innerHTML = `<span class="cms-text-slot">${escHtml(origText)}</span> <span class="qf-badge">${count}</span>`;
@@ -3873,8 +3892,7 @@ document.getElementById('count-itinerary').textContent = fi.length;
   [...d.itinerary, ...d.options].forEach(i => {
      const isActive = state.budgetToggles[i.id] !== undefined ? state.budgetToggles[i.id] : (i.type === 'itinerary');
      if (isActive) {
-         let match = (i.cost || '').replace(/,/g, '').match(/\d+(\.\d+)?/);
-         if (match) totalCost += parseFloat(match[0]);
+         totalCost += extractNisCost(i.rawCostStr || i.cost);
      }
   });
   document.getElementById('stat-budget').textContent = totalCost.toLocaleString();
@@ -4232,8 +4250,12 @@ updateUI();
       }, 180);
   }, { passive: true });
 
-  // כפתור איפוס כללי על הלוגו של TripMH (מחזיר להתחלה ללוח השנה)
+  // כפתור איפוס כללי על הלוגו של TripMH (במצב עריכה חי פותח עריכת לוגו במקום לאפס)
   document.getElementById('app-logo').addEventListener('click', () => {
+      if (document.body.classList.contains('live-edit-mode')) {
+          document.querySelector('#app-logo > .live-edit-pencil')?.click();
+          return;
+      }
       state.searchQuery = '';
       document.getElementById('search-input').value = '';
       document.getElementById('search-clear').classList.remove('visible');
@@ -4559,8 +4581,51 @@ updateUI();
   window.addEventListener('offline', () => {
       addToast('📴 עברת למצב לא מקוון. הנתונים שמורים ואפשר להמשיך לעבוד!', 'warning');
   });
-  window.addEventListener('online', () => {
+ window.addEventListener('online', () => {
       addToast('📶 חיבור האינטרנט חזר', 'success');
+      if (typeof window.flushTripCloudSync === 'function') window.flushTripCloudSync();
+  });
+
+  // התקנת PWA ישירה (כפתור מופיע בכותרת רק כשהתקנה נתמכת וזמינה)
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById('btn-install-pwa');
+  window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtn) installBtn.style.display = 'flex';
+  });
+  window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installBtn) installBtn.style.display = 'none';
+      addToast('🎉 TripMH הותקנה כאפליקציה!', 'success');
+  });
+  installBtn?.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installBtn.style.display = 'none';
+  });
+
+  // הגנת כפתור "חזור" במובייל — סוגר מודאלים/תפריטים פתוחים לפני יציאה
+  let backGuardArmed = false;
+  const armBackGuard = () => {
+      if (backGuardArmed) return;
+      backGuardArmed = true;
+      try { history.pushState({ tripmhGuard: true }, '', location.href); } catch {}
+  };
+  window.addEventListener('pointerdown', armBackGuard, { passive: true });
+  window.addEventListener('popstate', () => {
+      if (!document.getElementById('cms-ctx-backdrop')?.hidden) { window.closeTripCmsCtx?.(); backGuardArmed = false; armBackGuard(); return; }
+      if (!document.getElementById('cms-live-drawer')?.hidden) { window.closeTripLiveDrawer?.(true); backGuardArmed = false; armBackGuard(); return; }
+      if (!document.getElementById('cms-quick-menu')?.hidden) { document.getElementById('cms-quick-menu').hidden = true; backGuardArmed = false; armBackGuard(); return; }
+      if (document.getElementById('mobile-preview-sheet')?.classList.contains('open')) { closeMobilePreview(); backGuardArmed = false; armBackGuard(); return; }
+      const openModal = Array.from(document.querySelectorAll('.modal-overlay:not(.hidden)')).pop();
+      if (openModal) {
+          if (openModal.id === 'cms-studio-modal') document.getElementById('btn-cms-studio-discard')?.click();
+          else openModal.classList.add('hidden');
+          backGuardArmed = false; armBackGuard();
+      }
   });
 
   // סגירת כל מודאל בלחיצה על הרקע הכהה
@@ -4742,7 +4807,7 @@ function initTripMhAdminAndCms() {
     lastHtmlBot: null,
     lastJs: '',
     localAdmin: localStorage.getItem(LS_LOCAL_ADMIN) === '1',
-    fb: { app: null, auth: null, db: null, user: null, mod: null, unsubCms: null, syncTimer: null }
+    fb: { app: null, auth: null, db: null, user: null, mod: null, unsubCms: null, unsubUser: null, syncTimer: null, dirtyTrip: false, dirtyCms: false }
   };
   window.tripCms = cmsState.cms;
 
@@ -4860,11 +4925,12 @@ function initTripMhAdminAndCms() {
       authMod.getRedirectResult(cmsState.fb.auth).catch(() => {});
 
       authMod.onAuthStateChanged(cmsState.fb.auth, async user => {
+        if (cmsState.fb.unsubUser) { cmsState.fb.unsubUser(); cmsState.fb.unsubUser = null; }
         cmsState.fb.user = user;
         if (!isCmsAdmin() && cmsState.liveEditMode) setLiveEditMode(false);
         updateAdminButtonUi();
         if (user) {
-          await pullTripDataFromCloud(user.uid);
+          startUserTripCloudSync(user.uid);
         }
       });
     } catch (err) {
@@ -4873,14 +4939,23 @@ function initTripMhAdminAndCms() {
     }
   }
 
-  async function pullTripDataFromCloud(uid) {
+  function hasAnyLocalTripItems() {
+    const d = state.data;
+    return (d.itinerary.length + d.options.length + d.tips.length + d.checklist.length + d.dictionary.length) > 0;
+  }
+
+  function startUserTripCloudSync(uid) {
     if (!cmsState.fb.db || !cmsState.fb.mod || !uid) return;
-    try {
-      const { doc, getDoc } = cmsState.fb.mod.fsMod;
-      const snap = await getDoc(doc(cmsState.fb.db, 'tripMhUsers', uid));
-      if (!snap.exists()) return;
+    const { doc, onSnapshot } = cmsState.fb.mod.fsMod;
+    cmsState.fb.unsubUser = onSnapshot(doc(cmsState.fb.db, 'tripMhUsers', uid), snap => {
+      if (snap.metadata.hasPendingWrites || cmsState.fb.dirtyTrip) return;
+      if (!snap.exists()) {
+        if (hasAnyLocalTripItems()) pushTripDataToCloud(false);
+        return;
+      }
       const remote = snap.data();
-      if (remote?.data && (state.data.itinerary.length === 0 || (remote.updatedAt || '') > (lsGet('tripmh_updated_at', '')))) {
+      const localTs = lsGet('tripmh_updated_at', '');
+      if (remote?.data && (!hasAnyLocalTripItems() || (remote.updatedAt || '') > localTs)) {
         state.data = {
           itinerary: remote.data.itinerary || [],
           options: remote.data.options || [],
@@ -4899,9 +4974,16 @@ function initTripMhAdminAndCms() {
         lsSet(LS_BUDGET, state.budgetToggles);
         lsSet(LS_PREPAID, state.prepaidExpenses);
         updateUI();
+        setSyncUi('online', 'מסונכרן לענן ✓');
       }
-    } catch (err) { console.warn('Cloud pull skipped:', err); }
+    }, err => console.warn('Trip cloud listener skipped:', err));
   }
+
+  window.flushTripCloudSync = async function() {
+    if (!navigator.onLine) return;
+    if (cmsState.fb.dirtyTrip && cmsState.fb.user) await pushTripDataToCloud(false);
+    if (cmsState.fb.dirtyCms && isCmsAdmin()) await saveCmsConfig(cmsState.cms, '');
+  };
 
   async function pushTripDataToCloud(showMsg = false) {
     if (!cmsState.fb.db || !cmsState.fb.mod || !cmsState.fb.user) return;
@@ -4922,18 +5004,23 @@ function initTripMhAdminAndCms() {
         return;
       }
       setSyncUi('saving', 'שומר לענן...');
+      if (!navigator.onLine) { cmsState.fb.dirtyTrip = true; setSyncUi('local', 'ממתין לרשת'); return; }
       await setDoc(doc(cmsState.fb.db, 'tripMhUsers', cmsState.fb.user.uid), payload, { merge: true });
+      cmsState.fb.dirtyTrip = false;
       lsSet('tripmh_updated_at', now);
       setSyncUi('online', 'מסונכרן לענן ✓');
       if (showMsg) addToast('☁️ נתוני הטיול סונכרנו לענן בהצלחה!', 'success');
     } catch (err) {
+      cmsState.fb.dirtyTrip = true;
       setSyncUi('error', 'שגיאת סנכרון');
       if (showMsg) addToast(`שגיאת סנכרון ענן: ${err.message}`, 'error');
     }
   }
 
   window.scheduleTripCloudSync = function() {
+    lsSet('tripmh_updated_at', new Date().toISOString());
     if (!cmsState.fb.user || !cmsState.fb.db) return;
+    cmsState.fb.dirtyTrip = true;
     clearTimeout(cmsState.fb.syncTimer);
     cmsState.fb.syncTimer = setTimeout(() => pushTripDataToCloud(false), 1200);
   };
@@ -5006,13 +5093,23 @@ function initTripMhAdminAndCms() {
     ).join('');
   }
 
+  function getCmsNodeText(el) {
+    if (!el) return '';
+    if (el.dataset.cmsPreserveChildren === '1') {
+      return (el.querySelector(':scope > .cms-text-slot')?.textContent || el.dataset.cmsDefaultText || '').trim();
+    }
+    return el.textContent.trim();
+  }
+
   function registerEditableNodes() {
     const skipInside = '#cms-studio-modal, #cms-live-drawer, #cms-quick-menu, #cms-ctx-backdrop, #cms-floating-dock, #modal-admin, #modal-edit, #modal-budget, #modal-confirm, #modal-upload, #modal-export, #modal-prepaid, #modal-legal, #toast-container';
     document.querySelectorAll('.stat-lbl, .empty-title, .empty-sub, #site-footer-text, #btn-open-legal').forEach((el, i) => {
       if (el.dataset.cmsText || el.closest(skipInside)) return;
-      const key = el.id ? `id:${el.id}` : (el.closest('.stat-item')?.dataset.val ? `stat:${el.closest('.stat-item').dataset.val}` : `el:${i}`);
+      const key = el.id ? `id:${el.id}`
+        : (el.closest('.stat-item')?.dataset.val ? `stat:${el.closest('.stat-item').dataset.val}`
+        : (el.dataset.cmsPreserveChildren === '1' ? 'stat:budget' : `el:${i}`));
       el.dataset.cmsText = key;
-      if (!el.dataset.cmsDefaultText) el.dataset.cmsDefaultText = el.textContent.trim();
+      if (!el.dataset.cmsDefaultText) el.dataset.cmsDefaultText = getCmsNodeText(el);
     });
     const si = document.getElementById('search-input');
     if (si && !si.dataset.cmsPhKey) {
@@ -5107,8 +5204,14 @@ function initTripMhAdminAndCms() {
     const ov = cms.textOverrides || {};
     document.querySelectorAll('[data-cms-text]').forEach(el => {
       const val = ov[el.dataset.cmsText];
-      if (val !== undefined && val !== '') el.textContent = val;
-      else if (el.dataset.cmsDefaultText && el.id !== 'site-footer-text' && el.id !== 'btn-open-legal') el.textContent = el.dataset.cmsDefaultText;
+      if (el.dataset.cmsPreserveChildren === '1') {
+        const slot = el.querySelector(':scope > .cms-text-slot');
+        if (slot) slot.textContent = (val !== undefined && val !== '') ? val : (el.dataset.cmsDefaultText || slot.textContent);
+      } else if (val !== undefined && val !== '') {
+        el.textContent = val;
+      } else if (el.dataset.cmsDefaultText && el.id !== 'site-footer-text' && el.id !== 'btn-open-legal') {
+        el.textContent = el.dataset.cmsDefaultText;
+      }
     });
 
     applyCustomCode(false);
@@ -5269,22 +5372,71 @@ function initTripMhAdminAndCms() {
       el, title: 'עריכת טקסט ישירה',
       fields: [{
         label: 'טקסט חדש (ריק = ברירת מחדל)', type: 'textarea',
-        get: () => cmsState.cms.textOverrides?.[key] ?? el.textContent.trim(),
+        get: () => cmsState.cms.textOverrides?.[key] ?? getCmsNodeText(el),
         set: v => { if (v.trim()) cmsState.cms.textOverrides[key] = v.trim(); else delete cmsState.cms.textOverrides[key]; }
       }]
     });
+  }
+
+  function openRenameGroupEditor(groupEl) {
+    const gid = groupEl?.getAttribute('data-group-id') || '';
+    const sep = gid.indexOf('_');
+    if (sep === -1) return;
+    const gType = gid.slice(0, sep);
+    const oldKey = gid.slice(sep + 1);
+    const arrName = gType === 'itinerary' ? 'itinerary' : gType === 'option' ? 'options' : gType === 'tip' ? 'tips' : gType === 'checklist' ? 'checklist' : 'dictionary';
+    const fieldName = (gType === 'itinerary' || gType === 'option') ? 'dayLabel' : 'category';
+    let nextName = oldKey;
+
+    openLiveDrawer({
+      el: groupEl.querySelector('.section-header'),
+      title: `שינוי שם קבוצה/יום: ${oldKey}`,
+      fields: [{
+        label: fieldName === 'dayLabel' ? 'שם היום / תאריך חדש (לכל הפריטים ביום זה)' : 'שם קטגוריה חדש (לכל הפריטים בקבוצה)',
+        get: () => nextName,
+        set: v => { nextName = v; }
+      }]
+    });
+    document.getElementById('btn-cms-live-save').onclick = () => {
+      const clean = nextName.trim();
+      if (!clean || clean === oldKey) { closeLiveDrawer(false); return; }
+      saveToHistory();
+      (state.data[arrName] || []).forEach(it => {
+        const cur = (fieldName === 'dayLabel' ? it.dayLabel : it.category) || 'כללי';
+        if (cur === oldKey) {
+          it[fieldName] = clean;
+          if (fieldName === 'dayLabel') {
+            it.dateVal = parseDateVal(clean);
+            it.rawDayStr = clean;
+            it.rawDateStr = '';
+          }
+        }
+      });
+      if (window.openGroups?.has(gid)) {
+        window.openGroups.delete(gid);
+        window.openGroups.add(`${gType}_${clean}`);
+      }
+      persistState();
+      updateUI();
+      closeLiveDrawer(false);
+      addToast(`✅ שם הקבוצה שונה ל-"${clean}"`, 'success', undoLastAction);
+    };
   }
 
   function openCtxMenu(target, x, y) {
     if (!target || target.closest('#cms-studio-modal, #cms-live-drawer, #cms-ctx-backdrop, #cms-floating-dock, #cms-quick-menu, #modal-admin')) return;
     closeCtxMenu();
     const card = target.closest('.card[data-id]');
+    const secHead = target.closest('.section-header');
     const qfBtn = target.closest('.qf-btn');
     const phEl = target.closest('[data-cms-ph-key]');
     const txt = target.closest('[data-cms-text]');
     const actions = [];
 
     if (card) actions.push({ icon: '📝', label: 'ערוך פריט זה במלואו', primary: true, run: () => openEdit(card.getAttribute('data-id')) });
+    if (secHead && secHead.closest('.agenda-day-group')) {
+      actions.push({ icon: '📅', label: 'שנה שם יום / קבוצה לכל הפריטים בו', primary: !card, run: () => openRenameGroupEditor(secHead.closest('.agenda-day-group')) });
+    }
     if (qfBtn) {
       const idx = cmsState.cms.quickFilters.findIndex(f => f.val === qfBtn.dataset.val);
       if (idx >= 0) {
@@ -5507,6 +5659,22 @@ function initTripMhAdminAndCms() {
       const rulesText = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isAdmin() {\n      return request.auth != null && request.auth.token.email in ['meirhadad74@gmail.com', 'meirhadad75@gmail.com'];\n    }\n    match /tripMhGlobal/{docId} {\n      allow read: if true;\n      allow write: if isAdmin();\n    }\n    match /tripMhUsers/{uid} {\n      allow read, write: if request.auth != null && (request.auth.uid == uid || isAdmin());\n    }\n  }\n}`;
       body.innerHTML = `
         <div class="cms-sub-card">
+          <h4>🔥 עורך מסמכי Firebase Firestore חי</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="st-fb-doc-sel" class="edit-input" style="flex:1;min-width:180px;padding:8px 10px;">
+              <option value="tripMhGlobal::cms">🌐 tripMhGlobal / cms (עיצוב והגדרות האתר)</option>
+              ${cmsState.fb.user ? `<option value="tripMhUsers::${escHtml(cmsState.fb.user.uid)}">👤 tripMhUsers / ${escHtml(cmsState.fb.user.email)} (נתוני הטיול)</option>` : ''}
+            </select>
+            <button type="button" id="st-fb-load" class="cms-dock-btn">⬇️ טען מ-Firebase</button>
+          </div>
+          <div id="st-fb-meta" style="font-size:11.5px;color:var(--accent);font-weight:600;"></div>
+          <textarea id="st-fb-area" class="edit-input cms-code-area" style="min-height:130px;" placeholder="לחץ 'טען מ-Firebase'..."></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="st-fb-save" class="cms-dock-btn is-primary">🔥 שמור ישירות ל-Firebase</button>
+            <button type="button" id="st-fb-fmt" class="cms-dock-btn">✨ סדר פורמט</button>
+          </div>
+        </div>
+        <div class="cms-sub-card">
           <h4>⚡ קוד חי בענן (HTML / JS — חירום: <code>?safemode=1</code>)</h4>
           <label class="cms-toggle-row"><input type="checkbox" id="st-cc-on" ${cc.enabled !== false ? 'checked' : ''} /><span>הפעל קוד HTML / JS מותאם</span></label>
           <label class="edit-label">HTML בראש הדף</label><textarea id="st-cc-top" class="edit-input cms-code-area" style="min-height:65px;">${escHtml(cc.htmlTop || '')}</textarea>
@@ -5530,6 +5698,41 @@ function initTripMhAdminAndCms() {
         if (el) { el.oninput = sync; el.onchange = sync; }
       });
       document.getElementById('st-copy-rules').onclick = () => window.fallbackCopy(document.getElementById('st-rules').value);
+
+      const loadFbDoc = async () => {
+        if (!cmsState.fb.db || !cmsState.fb.mod) {
+          document.getElementById('st-fb-meta').textContent = 'ℹ️ חבר Firebase Config בחלון האדמין כדי לטעון מסמכי ענן';
+          return;
+        }
+        const [col, docId] = (document.getElementById('st-fb-doc-sel').value || '').split('::');
+        document.getElementById('st-fb-meta').textContent = '⏳ טוען...';
+        try {
+          const { doc, getDoc } = cmsState.fb.mod.fsMod;
+          const snap = await getDoc(doc(cmsState.fb.db, col, docId));
+          const txt = snap.exists() ? JSON.stringify(snap.data(), null, 2) : '{}';
+          document.getElementById('st-fb-area').value = txt;
+          document.getElementById('st-fb-meta').textContent = `✅ ${col}/${docId} • ${(new Blob([txt]).size / 1024).toFixed(1)} KB`;
+        } catch (err) { document.getElementById('st-fb-meta').textContent = `❌ ${err.message}`; }
+      };
+      document.getElementById('st-fb-load').onclick = loadFbDoc;
+      document.getElementById('st-fb-doc-sel').onchange = loadFbDoc;
+      document.getElementById('st-fb-fmt').onclick = () => {
+        try { document.getElementById('st-fb-area').value = JSON.stringify(JSON.parse(document.getElementById('st-fb-area').value), null, 2); }
+        catch (err) { addToast(`שגיאת JSON: ${err.message}`, 'error'); }
+      };
+      document.getElementById('st-fb-save').onclick = async () => {
+        if (!cmsState.fb.db || !cmsState.fb.mod || !isCmsAdmin()) return addToast('שמירה ישירה ל-Firebase זמינה לאדמין מחובר בלבד', 'error');
+        const [col, docId] = (document.getElementById('st-fb-doc-sel').value || '').split('::');
+        try {
+          const parsed = JSON.parse(document.getElementById('st-fb-area').value);
+          if (!confirm(`לשמור ישירות למסמך ${col}/${docId} ב-Firebase?`)) return;
+          const { doc, setDoc } = cmsState.fb.mod.fsMod;
+          await setDoc(doc(cmsState.fb.db, col, docId), parsed);
+          if (col === 'tripMhGlobal' && docId === 'cms') { cmsState.draft = mergeCms(parsed); cmsState.studioDirty = false; }
+          addToast(`🔥 ${col}/${docId} נשמר ישירות ב-Firebase!`, 'success');
+        } catch (err) { addToast(`שגיאה: ${err.message}`, 'error'); }
+      };
+      setTimeout(loadFbDoc, 60);
     }
 
     else if (tab === 'json') {
