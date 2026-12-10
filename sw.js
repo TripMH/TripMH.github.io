@@ -1,5 +1,5 @@
-// TripMH Service Worker v51 — Offline Ready, Auth-Safe & Clean Ad-Shield
-const CACHE_NAME = 'tripmh-offline-v51';
+// TripMH Service Worker v52 — Offline Ready, Auth-Safe & Clean Ad-Shield
+const CACHE_NAME = 'tripmh-offline-v52';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 const AD_BLOCK_HOSTS = [
