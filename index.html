@@ -2,10 +2,12 @@
 <html lang="he" dir="rtl" class="dark">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0c0f14" id="theme-meta" />
 <title>TripMH – מתכנן טיול חכם</title>
 <meta name="description" content="אפליקציית ניהול מסלול טיול — עובדת גם אופליין!" />
+<meta name="author" content="מאיר חדד (Meir Hadad)" />
+<meta name="copyright" content="© כל הזכויות שמורות למאיר חדד (Meir Hadad)." />
 <link rel="manifest" href="manifest.json">
 <style>
 /* =========================================================
@@ -573,6 +575,7 @@ select.edit-input{appearance:none}
 }
 .toast-msg.success{border-color:color-mix(in srgb,var(--success) 30%,transparent);color:var(--success)}
 .toast-msg.error{border-color:color-mix(in srgb,var(--danger) 30%,transparent);color:var(--danger)}
+.toast-msg.warning{border-color:color-mix(in srgb,var(--warning) 35%,transparent);color:var(--warning)}
 .toast-msg .undo-btn{background:var(--accent-glow);color:var(--accent);border:1px solid var(--accent-border);
   border-radius:6px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;border:none;font-family:inherit;}
 
@@ -837,6 +840,240 @@ input:checked + .b-slider:before { transform: translateX(14px); background-color
     gap: 16px;
   }
 }
+
+/* מניעת זום אוטומטי בקלטים ב-iOS */
+@media (max-width: 767px) {
+  #search-input, .edit-input { font-size: 16px; }
+}
+
+/* =========================================================
+   SUBTLE ADMIN TRIGGER, FULL CMS STUDIO & LIVE EDIT UI
+========================================================= */
+[hidden] { display: none !important; }
+
+.cms-subtle-btn {
+  opacity: 0.45;
+  transition: opacity .2s, background .2s, color .2s, box-shadow .2s;
+}
+.cms-subtle-btn:hover { opacity: 1; }
+.cms-subtle-btn.is-admin-logged {
+  opacity: 0.85;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 0;
+}
+.cms-subtle-btn.is-admin-logged:hover { opacity: 1; border-color: var(--accent-border); }
+.cms-subtle-btn.is-editing {
+  opacity: 1 !important;
+  background: var(--accent) !important;
+  color: var(--bg) !important;
+  box-shadow: 0 0 12px var(--accent-border);
+}
+.cms-subtle-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.cms-quick-menu {
+  position: fixed;
+  top: 56px;
+  left: 12px;
+  z-index: 220;
+  width: min(275px, calc(100vw - 24px));
+  background: var(--bg-card);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-lg);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .5);
+  overflow: hidden;
+  animation: fadeUp .16s ease;
+}
+.cms-quick-head {
+  padding: 10px 13px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.cms-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 6px var(--success); flex-shrink: 0; display: inline-block; }
+.cms-dot.saving { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+.cms-dot.error { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+.cms-dot.local { background: var(--text-dim); box-shadow: none; }
+.cms-quick-actions { padding: 7px; display: flex; flex-direction: column; gap: 3px; }
+
+.site-announcement-bar {
+  padding: 7px 14px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--accent-glow);
+  border-bottom: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+.site-announcement-bar.tone-warning { background: var(--warning-glow); border-color: color-mix(in srgb, var(--warning) 35%, transparent); color: var(--warning); }
+.site-announcement-bar.tone-success { background: var(--success-glow); border-color: color-mix(in srgb, var(--success) 35%, transparent); color: var(--success); }
+.site-announcement-bar.tone-danger  { background: var(--danger-glow); border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); }
+
+.site-footer {
+  margin-top: auto;
+  padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; gap: 6px 12px; flex-wrap: wrap;
+  text-align: center; font-size: 11.5px; color: var(--text-dim);
+}
+.footer-legal-link {
+  background: none; border: none; padding: 0; color: var(--accent);
+  font-size: 11.5px; font-weight: 600; font-family: inherit;
+  cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+}
+
+body.live-edit-mode #tab-content { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+body.live-edit-mode [data-live-editable] {
+  position: relative;
+  outline: 1.5px dashed var(--accent-border);
+  outline-offset: 2px;
+}
+body.live-edit-mode.cms-text-edit-mode [data-cms-text],
+body.live-edit-mode.cms-text-edit-mode [data-cms-ph-key] {
+  outline: 1.5px dashed color-mix(in srgb, var(--warning) 75%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+  cursor: pointer !important;
+}
+body.live-edit-mode.cms-text-edit-mode [data-cms-text]:hover,
+body.live-edit-mode.cms-text-edit-mode [data-cms-ph-key]:hover {
+  background: var(--warning-glow);
+}
+.cms-text-slot { display: inline; }
+
+.live-edit-pencil {
+  display: none;
+  position: absolute; top: 5px; left: 5px; z-index: 35;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--warning); color: #0c0f14; border: 2px solid #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
+  align-items: center; justify-content: center; font-size: 11px; cursor: pointer;
+}
+body.live-edit-mode .live-edit-pencil { display: inline-flex; }
+.live-edit-pencil:hover { transform: scale(1.12); }
+#app-logo > .live-edit-pencil { top: -6px; left: -8px; }
+.tab-btn > .live-edit-pencil { top: 2px; left: 2px; width: 19px; height: 19px; font-size: 10px; }
+
+.cms-floating-dock {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%);
+  z-index: 160;
+  display: flex; align-items: center; justify-content: center; gap: 6px 10px; flex-wrap: wrap;
+  padding: 8px 12px; border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--bg-card) 96%, transparent);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  width: max-content; max-width: calc(100vw - 20px);
+}
+.cms-dock-btn {
+  padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-muted); color: var(--text); font-size: 12px; font-weight: 700;
+  font-family: inherit; cursor: pointer; transition: opacity .15s, background .15s;
+}
+.cms-dock-btn:hover { opacity: .9; }
+.cms-dock-btn.is-active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+.cms-dock-btn.is-primary { background: var(--accent); color: var(--bg); border-color: transparent; }
+.cms-dock-btn.is-danger { background: var(--danger-glow); border-color: color-mix(in srgb, var(--danger) 40%, transparent); color: var(--danger); }
+
+.cms-studio-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px;
+  border-bottom: 1px solid var(--border); scrollbar-width: thin;
+}
+.cms-studio-tab {
+  padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--bg-muted); color: var(--text-muted); font-size: 12px; font-weight: 700;
+  font-family: inherit; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+}
+.cms-studio-tab.active { background: var(--accent); color: var(--bg); border-color: transparent; }
+.cms-sub-card {
+  padding: 13px; border-radius: var(--r); background: var(--bg-elevated);
+  border: 1px solid var(--border); margin-bottom: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.cms-sub-card h4 { font-size: 14px; font-weight: 800; color: var(--accent); }
+.cms-color-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.cms-color-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 10px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border);
+  font-size: 12px; font-weight: 600;
+}
+.cms-color-box input[type="color"] { width: 32px; height: 24px; border: none; background: transparent; cursor: pointer; }
+.cms-toggle-row {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px;
+  background: var(--bg-card); border: 1px solid var(--border); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.cms-toggle-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+.cms-code-area {
+  width: 100%; min-height: 140px; direction: ltr; text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-size: 12px !important; line-height: 1.5 !important;
+}
+
+.cms-live-drawer {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+  width: min(94vw, 540px); max-height: 64dvh; z-index: 260;
+  background: var(--bg-card); border: 1.5px solid var(--accent); border-radius: var(--r-lg);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .65); display: flex; flex-direction: column; overflow: hidden;
+}
+.cms-live-head {
+  padding: 10px 14px; background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px;
+}
+.cms-live-body { padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.cms-live-foot {
+  padding: 10px 14px; background: var(--bg-elevated); border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; gap: 8px;
+}
+
+.cms-inspected-target {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 4px var(--accent-glow) !important;
+  border-radius: 8px;
+}
+.cms-hold-ring {
+  position: fixed; width: 48px; height: 48px; margin-left: -24px; margin-top: -24px;
+  border-radius: 50%; border: 3px solid var(--accent); background: var(--accent-glow);
+  pointer-events: none; z-index: 290;
+}
+.cms-ctx-backdrop {
+  position: fixed; inset: 0; z-index: 270;
+  background: rgba(0, 0, 0, .5); backdrop-filter: blur(2px);
+}
+.cms-ctx-menu {
+  position: fixed; width: min(300px, calc(100vw - 24px)); max-height: 72dvh;
+  background: var(--bg-card); color: var(--text); border: 1.5px solid var(--accent);
+  border-radius: var(--r-lg); box-shadow: 0 16px 40px rgba(0, 0, 0, .55);
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.cms-ctx-head {
+  padding: 10px 12px; background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.cms-ctx-title { font-size: 13.5px; font-weight: 800; color: var(--accent); }
+.cms-ctx-sub { font-size: 11.5px; color: var(--text-muted); word-break: break-word; }
+.cms-ctx-actions { padding: 7px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.cms-ctx-btn {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; color: var(--text); font-size: 13px; font-weight: 600;
+  text-align: right; cursor: pointer; font-family: inherit;
+}
+.cms-ctx-btn:hover, .cms-ctx-btn.is-primary {
+  background: var(--accent-glow); border-color: var(--accent-border); color: var(--accent);
+}
+.cms-ctx-btn.is-danger { color: var(--danger); }
+.cms-ctx-btn.is-danger:hover { background: var(--danger-glow); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.cms-ctx-sep { height: 1px; background: var(--border); margin: 3px 4px; }
+
+@media (max-width: 640px) {
+  .cms-ctx-menu {
+    left: 10px !important; right: 10px !important; top: auto !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important; width: auto;
+  }
+}
 </style>
 </head>
 <body>
@@ -890,6 +1127,11 @@ input:checked + .b-slider:before { transform: translateX(14px); background-color
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
             <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+          </svg>
+        </button>
+        <button class="icon-btn cms-subtle-btn" id="btn-cms-admin" title="ניהול ועריכת האתר (אדמין)" aria-label="ניהול ועריכת האתר">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
           </svg>
         </button>
       </div>
@@ -988,13 +1230,47 @@ input:checked + .b-slider:before { transform: translateX(14px); background-color
    </div> <!-- סגירת sticky-nav-wrap -->
   </header>
 
+  <!-- תפריט ניהול צף לאדמין (נפתח בלחיצה על כפתור האדמין העדין בכותרת) -->
+  <div id="cms-quick-menu" class="cms-quick-menu" hidden role="menu" aria-label="תפריט ניהול האתר">
+    <div class="cms-quick-head">
+      <div style="display:flex;align-items:center;gap:7px;">
+        <span id="cms-sync-dot" class="cms-dot local"></span>
+        <strong id="cms-admin-label" style="font-size:13px;">👑 ניהול האתר</strong>
+      </div>
+      <span id="cms-sync-status" style="font-size:11px;color:var(--text-muted);">מוכן</span>
+    </div>
+    <div class="cms-quick-actions">
+      <button type="button" id="btn-cms-toggle-live" class="cms-ctx-btn is-primary">🪄 מצב עריכה חי בדף</button>
+      <button type="button" id="btn-cms-open-studio" class="cms-ctx-btn">🎛️ סטודיו עריכת הכל</button>
+      <div class="cms-ctx-sep"></div>
+      <button type="button" id="btn-cms-quick-nav" class="cms-ctx-btn">🧭 לשוניות, פילטרים ותצוגה</button>
+      <button type="button" id="btn-cms-quick-design" class="cms-ctx-btn">🎨 צבעים, פריסה ו-CSS חי</button>
+      <button type="button" id="btn-cms-quick-firebase" class="cms-ctx-btn">🔥 Firebase, ענן וקוד חי</button>
+      <div class="cms-ctx-sep"></div>
+      <button type="button" id="btn-cms-open-account" class="cms-ctx-btn">☁️ חשבון אדמין וסנכרון</button>
+      <button type="button" id="btn-cms-signout" class="cms-ctx-btn is-danger">🚪 יציאה ממצב אדמין</button>
+    </div>
+  </div>
+
+  <!-- פס הודעה עליון (מוצג רק כשמופעל בסטודיו) -->
+  <div id="site-announcement-bar" class="site-announcement-bar" hidden>
+    <span id="site-announcement-text"></span>
+  </div>
+
   <main id="tab-content">
+    <div id="cms-custom-html-top" hidden></div>
     <div id="panel-itinerary"></div>
     <div id="panel-options"   style="display:none"></div>
     <div id="panel-checklist" style="display:none"></div>
     <div id="panel-tips"      style="display:none"></div>
     <div id="panel-dictionary" style="display:none"></div>
+    <div id="cms-custom-html-bottom" hidden></div>
   </main>
+
+  <footer id="site-footer" class="site-footer">
+    <span id="site-footer-text">© 2026 מאיר חדד — כל הזכויות שמורות.</span>
+    <button type="button" id="btn-open-legal" class="footer-legal-link">תנאי שימוש וזכויות ⚖️</button>
+  </footer>
 </div>
 
 <button id="fab-scroll-top" class="fab-scroll-top" aria-label="גלול למעלה">
@@ -1169,6 +1445,127 @@ input:checked + .b-slider:before { transform: translateX(14px); background-color
   </div>
 </div>
 
+<!-- מודאל עריכת הוצאות קבועות מראש (מחליף את prompt המיושן) -->
+<div class="modal-overlay hidden" id="modal-prepaid">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-title" style="color:var(--purple);">✈️ הוצאות קבועות מראש (₪)</div>
+    <p class="modal-subtitle" style="text-align:right;margin-bottom:14px;">סכום כולל של טיסות, מלונות או הוצאות ששולמו מראש. מתווסף אוטומטית לסך התקציב הכללי.</p>
+    <div class="edit-group">
+      <label class="edit-label" for="prepaid-input">סכום בשקלים (₪)</label>
+      <input type="number" id="prepaid-input" class="edit-input" min="0" step="10" placeholder="0" dir="ltr" />
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="prepaid-save" style="background:var(--purple);">שמור סכום</button>
+      <button class="btn-cancel" id="prepaid-cancel">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- מודאל התחברות אדמין וסנכרון ענן -->
+<div class="modal-overlay hidden" id="modal-admin">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-title">👑 כניסת אדמין ועריכת האתר</div>
+    <p id="admin-auth-status" class="modal-subtitle" style="text-align:right;margin-bottom:14px;">
+      עריכת האתר, העיצוב והגדרות המערכת זמינים לחשבון האדמין בלבד.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" id="btn-admin-google-login" class="link-btn primary" style="justify-content:center;">🔐 התחבר עם Google (חשבון אדמין)</button>
+      <button type="button" id="btn-admin-sync-now" class="link-btn" style="justify-content:center;display:none;">☁️ סנכרן מסלול והגדרות לענן עכשיו</button>
+      <button type="button" id="btn-admin-local-mode" class="link-btn" style="justify-content:center;border-style:dashed;">🛠️ מצב עריכה מקומי (ללא חיבור Firebase)</button>
+      <button type="button" id="btn-admin-logout" class="link-btn" style="justify-content:center;color:var(--danger);display:none;">🚪 התנתק מחשבון האדמין</button>
+    </div>
+    <details style="margin-top:16px;padding:10px 12px;border-radius:var(--r-sm);background:var(--bg-elevated);border:1px solid var(--border);">
+      <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);">⚙️ הגדרות חיבור Firebase (להתחברות Google וסנכרון ענן)</summary>
+      <div class="edit-group" style="margin-top:10px;margin-bottom:8px;">
+        <label class="edit-label" for="admin-fb-cfg-input">הדבק Firebase Config (JSON או אובייקט מ-Firebase Console)</label>
+        <textarea id="admin-fb-cfg-input" class="edit-input cms-code-area" style="min-height:95px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+      </div>
+      <button type="button" id="btn-admin-save-fb" class="cms-dock-btn is-primary" style="width:100%;">💾 שמור חיבור Firebase והתחבר</button>
+    </details>
+    <div class="btn-row">
+      <button class="btn-cancel" id="btn-admin-close">סגור</button>
+    </div>
+  </div>
+</div>
+
+<!-- מודאל זכויות יוצרים ותנאי שימוש -->
+<div class="modal-overlay hidden" id="modal-legal">
+  <div class="modal-box" style="max-width:460px;">
+    <div class="modal-drag-handle"></div>
+    <div class="modal-title" id="legal-modal-title">⚖️ זכויות יוצרים ותנאי שימוש — TripMH</div>
+    <div id="legal-modal-body" style="font-size:13.5px;line-height:1.65;color:var(--text-muted);background:var(--bg-elevated);padding:14px;border-radius:var(--r-sm);border:1px solid var(--border);"></div>
+    <div class="btn-row">
+      <button class="btn-cancel" id="btn-legal-admin">🔐 בעל האתר? התחבר</button>
+      <button class="btn-primary" id="btn-legal-accept">✅ הבנתי ומאשר/ת</button>
+    </div>
+  </div>
+</div>
+
+<!-- סטודיו עריכת האתר המלא (Full CMS) -->
+<div class="modal-overlay hidden" id="cms-studio-modal">
+  <div class="modal-box" style="max-width:760px;">
+    <div class="modal-drag-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+      <div>
+        <div class="modal-title" style="margin-bottom:2px;">🎛️ סטודיו עריכת האתר המלא — TripMH</div>
+        <div id="cms-studio-status" style="font-size:12px;color:var(--success);font-weight:600;">✓ הכל מעודכן</div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-cms-studio-close" aria-label="סגור">✕</button>
+    </div>
+    <div class="cms-studio-tabs" id="cms-studio-tabs">
+      <button type="button" class="cms-studio-tab active" data-cms-tab="identity">🏷️ זהות, לוגו והודעה</button>
+      <button type="button" class="cms-studio-tab" data-cms-tab="nav">🧭 לשוניות, פילטרים ותצוגה</button>
+      <button type="button" class="cms-studio-tab" data-cms-tab="design">🎨 צבעים, פריסה ו-CSS חי</button>
+      <button type="button" class="cms-studio-tab" data-cms-tab="firebase">🔥 Firebase, ענן וקוד חי</button>
+      <button type="button" class="cms-studio-tab" data-cms-tab="json">🧬 JSON מלא</button>
+    </div>
+    <div id="cms-studio-body" style="max-height:56dvh;overflow-y:auto;padding-left:4px;"></div>
+    <div class="btn-row" style="margin-top:14px;">
+      <button type="button" class="btn-danger" id="btn-cms-studio-discard">↩️ צא ללא שמירה</button>
+      <button type="button" class="btn-primary" id="btn-cms-studio-save">💾 שמור ופרסם שינויים</button>
+    </div>
+  </div>
+</div>
+
+<!-- מגירת עריכה חיה בזמן אמת -->
+<div id="cms-live-drawer" class="cms-live-drawer" hidden role="dialog" aria-label="עריכה חיה">
+  <div class="cms-live-head">
+    <strong id="cms-live-title">✏️ עריכה חיה</strong>
+    <button type="button" class="icon-btn" id="btn-cms-live-cancel-x" style="width:28px;height:28px;">✕</button>
+  </div>
+  <div id="cms-live-fields" class="cms-live-body"></div>
+  <div class="cms-live-foot">
+    <button type="button" class="cms-dock-btn" id="btn-cms-live-cancel">↩️ בטל שינוי</button>
+    <button type="button" class="cms-dock-btn is-primary" id="btn-cms-live-save">💾 שמור ופרסם</button>
+  </div>
+</div>
+
+<!-- סרגל עריכה צף במצב עריכה חי -->
+<div id="cms-floating-dock" class="cms-floating-dock" hidden>
+  <button type="button" class="cms-dock-btn is-active" id="btn-dock-click-text">🎯 עריכה בלחיצה</button>
+  <button type="button" class="cms-dock-btn" id="btn-dock-studio">🎛️ סטודיו</button>
+  <button type="button" class="cms-dock-btn is-danger" id="btn-dock-discard">↩️ ללא שמירה</button>
+  <button type="button" class="cms-dock-btn is-primary" id="btn-dock-save-exit">✅ שמור וצא</button>
+</div>
+
+<!-- תפריט לחיצה ארוכה / קליק ימני במצב עריכה -->
+<div id="cms-hold-ring" class="cms-hold-ring" hidden aria-hidden="true"></div>
+<div id="cms-ctx-backdrop" class="cms-ctx-backdrop" hidden>
+  <div id="cms-ctx-menu" class="cms-ctx-menu" role="menu" aria-label="תפריט עריכת אלמנט">
+    <div class="cms-ctx-head">
+      <div style="min-width:0;">
+        <div id="cms-ctx-title" class="cms-ctx-title">עריכת אלמנט</div>
+        <div id="cms-ctx-sub" class="cms-ctx-sub"></div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-cms-ctx-close" style="width:28px;height:28px;">✕</button>
+    </div>
+    <div id="cms-ctx-actions" class="cms-ctx-actions"></div>
+  </div>
+</div>
+
+<input type="file" id="cms-logo-upload" accept="image/*" style="display:none" />
 <input type="file" id="file-csv"  accept=".csv,text/csv" multiple style="display:none" />
 <input type="file" id="file-json" accept=".json,application/json" style="display:none" />
 
@@ -1231,6 +1628,7 @@ function persistState() {
   lsSet(LS_PREPAID,   state.prepaidExpenses);
   lsSet(LS_GROUPS,    window.openGroups ? [...window.openGroups] : []);
   localStorage.setItem(LS_DARK, String(state.isDark));
+  if (typeof window.scheduleTripCloudSync === 'function') window.scheduleTripCloudSync();
 }
 function updateUndoBtn() {
   const btn = document.getElementById('btn-undo');
@@ -1327,30 +1725,12 @@ function showConfirm(title, text, onConfirm, isDanger=false) {
 }
 
 window.editPrepaidExpenses = function() {
-  const current = state.prepaidExpenses || 0;
-  const val = prompt('הזן סכום של הוצאות קבועות ששולמו מראש (טיסות, מלונות וכדומה) בשקלים.\nסכום זה יתווסף אוטומטית לסך התקציב הכללי ולא ישפיע על מסלול הטיול:', current);
-  if (val !== null) {
-      const num = parseFloat(val.replace(/[^\d.-]/g, ''));
-      if (!isNaN(num)) {
-          saveToHistory();
-          state.prepaidExpenses = num;
-          persistState();
-          updateUI();
-          addToast('הוצאות קבועות עודכנו בהצלחה', 'success', undoLastAction);
-          // אם מודל התקציב פתוח, רענן אותו
-          if (!document.getElementById('modal-budget').classList.contains('hidden')) {
-              window.showBudgetBreakdown();
-          }
-      } else if (val.trim() === '') {
-          saveToHistory();
-          state.prepaidExpenses = 0;
-          persistState();
-          updateUI();
-          if (!document.getElementById('modal-budget').classList.contains('hidden')) {
-              window.showBudgetBreakdown();
-          }
-      }
-  }
+  const modal = document.getElementById('modal-prepaid');
+  const inp = document.getElementById('prepaid-input');
+  if (!modal || !inp) return;
+  inp.value = state.prepaidExpenses || '';
+  modal.classList.remove('hidden');
+  setTimeout(() => { inp.focus(); inp.select(); }, 50);
 };
 
 window.toggleBudget = function(id) {
@@ -1488,12 +1868,27 @@ window.showBudgetBreakdown = function() {
 ========================================================= */
 window.fallbackCopy = function(text, e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    const textArea = document.createElement("textarea");
-    textArea.value = text;
-    textArea.style.position = "fixed"; document.body.appendChild(textArea);
-    textArea.focus(); textArea.select();
-    try { document.execCommand('copy'); addToast('הועתק: ' + text, 'success'); } catch (err) { addToast('שגיאה בהעתקה', 'error'); }
-    document.body.removeChild(textArea);
+    const clean = String(text || '');
+    if (!clean) return;
+    const legacy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = clean;
+        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        try { document.execCommand('copy'); addToast('הועתק: ' + clean, 'success'); }
+        catch { addToast('שגיאה בהעתקה', 'error'); }
+        document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(clean).then(() => addToast('הועתק: ' + clean, 'success')).catch(legacy);
+    } else {
+        legacy();
+    }
+};
+window.copyAttrText = function(btn, e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    window.fallbackCopy(btn?.getAttribute('data-copy') || '', e);
 };
    function copyField(id, field, e) {
   if (e) { e.preventDefault(); e.stopPropagation(); }
@@ -1578,10 +1973,16 @@ function escHtml(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+function safeHref(raw) {
+  const u = String(raw || '').trim();
+  return /^(https?:\/\/|mailto:)/i.test(u) ? escHtml(u) : '#';
+}
 function autoLink(text) {
-  const urlRegex = /(https?:\/\/[^\s]+)/gi;
-  return text.replace(urlRegex, function(url) {
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline; word-break:break-word;" onclick="event.stopPropagation()">${url}</a>`;
+  const urlRegex = /(https?:\/\/[^\s<]+)/gi;
+  return text.replace(urlRegex, function(raw) {
+    const cleanUrl = raw.replace(/[).,;\]!]+$/, '');
+    const suffix = raw.slice(cleanUrl.length);
+    return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline; word-break:break-word;" onclick="event.stopPropagation()">${cleanUrl}</a>${suffix}`;
   });
 }
 
@@ -1974,6 +2375,9 @@ async function processFiles(files) {
           if (p.bookedIds) importedBooked = p.bookedIds;
           if (p.prepaidExpenses !== undefined) importedPrepaid = p.prepaidExpenses;
           if (p.budgetToggles) importedToggles = p.budgetToggles;
+          if (p.cms && typeof p.cms === 'object' && typeof window.saveTripCmsConfig === 'function') {
+            window.saveTripCmsConfig(p.cms, '');
+          }
           
           stats.added += (p.data.itinerary?.length || 0) + (p.data.options?.length || 0) + (p.data.tips?.length || 0) + (p.data.checklist?.length || 0) + (p.data.dictionary?.length || 0);
         }
@@ -2145,7 +2549,12 @@ const placeNameFixed = place || 'ללא שם';
         };
         
 const dest = isOpt ? state.data.options : state.data.itinerary;
-        const res = mergeItem(dest, item, x => x.placeName === placeNameFixed && x.dayLabel === rawDay && x.timeRange === timeStr && x.description === desc);
+        const sameDayMatches = dest.filter(x => x.placeName === placeNameFixed && x.dayLabel === rawDay);
+        const res = mergeItem(dest, item, x =>
+          x.placeName === placeNameFixed &&
+          x.dayLabel === rawDay &&
+          (sameDayMatches.length <= 1 || x.timeRange === timeStr)
+        );
         
         if (autoBooked) state.bookedIds.add(res.id);
         if(res.isNew) stats.added++; else stats.updated++;
@@ -2433,7 +2842,7 @@ function buildItiExport(dataArr, name) {
 }
 
 function exportJSON(data, completedIds, bookedIds) {
-  const payload = { version: 9, exportedAt: new Date().toISOString(), data, completedIds: [...completedIds], bookedIds: [...bookedIds], prepaidExpenses: state.prepaidExpenses, budgetToggles: state.budgetToggles };
+  const payload = { version: 10, exportedAt: new Date().toISOString(), data, completedIds: [...completedIds], bookedIds: [...bookedIds], prepaidExpenses: state.prepaidExpenses, budgetToggles: state.budgetToggles, cms: window.tripCms || null };
   downloadBlob(JSON.stringify(payload, null, 2), 'tripmh_backup.json', 'application/json');
 }
 
@@ -2566,7 +2975,10 @@ window.onCalDrop = function(e, targetDateVal) {
       const yyyy = nd.getFullYear();
       
       item.dayLabel = `${dd}/${mm}/${yyyy}`;
+      item.rawDayStr = item.dayLabel;
+      item.rawDateStr = '';
       item.dateVal = targetDateVal;
+      state.data.itinerary.sort((a,b) => (a.dateVal && b.dateVal && a.dateVal !== b.dateVal) ? a.dateVal - b.dateVal : a._idx - b._idx);
       
       persistState();
       updateUI();
@@ -2693,7 +3105,16 @@ window.scrollToItem = function(id) {
   else setTab('itinerary', true);
 
   setTimeout(() => {
-    const el = document.querySelector(`.card[data-id="${id}"]`);
+    let el = document.querySelector(`.card[data-id="${id}"]`);
+    if (!el && state.searchQuery) {
+      state.searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-clear').classList.remove('visible');
+      document.querySelectorAll('.qf-btn, .stat-item').forEach(b => b.classList.remove('active'));
+      document.querySelector('.stat-item[data-val="__all__"]')?.classList.add('active');
+      updateUI();
+      el = document.querySelector(`.card[data-id="${id}"]`);
+    }
     if(el) {
 // 1. קודם כל - נפתח את היום הספציפי אם הוא מוסתר ונשמור אותו בזיכרון
       const dayGroup = el.closest('.agenda-day-group');
@@ -2881,10 +3302,10 @@ let riskBadge = '';
   
   let topLinkBtn = '';
   if (parsedLinks.length === 1) {
-      topLinkBtn = `<a href="${parsedLinks[0].url}" target="_blank" rel="noopener noreferrer" class="link-btn" onclick="event.stopPropagation()">${svgIcon('link')} כרטיסים/הזמנה</a>`;
+      topLinkBtn = `<a href="${safeHref(parsedLinks[0].url)}" target="_blank" rel="noopener noreferrer" class="link-btn" onclick="event.stopPropagation()">${svgIcon('link')} כרטיסים/הזמנה</a>`;
   } else if (parsedLinks.length > 1) {
       const dropdownItems = parsedLinks.map(l => 
-          `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="links-dropdown-item" onclick="event.stopPropagation()">${svgIcon('link')} ${escHtml(l.label)}</a>`
+          `<a href="${safeHref(l.url)}" target="_blank" rel="noopener noreferrer" class="links-dropdown-item" onclick="event.stopPropagation()">${svgIcon('link')} ${escHtml(l.label)}</a>`
       ).join('');
       
       topLinkBtn = `
@@ -2917,7 +3338,7 @@ let riskBadge = '';
       <div class="tip-links-block" style="margin-bottom: 8px;">
         <div class="tip-links-title">${svgIcon('link')} קישורים נוספים (${parsedLinks.length})</div>
         <div class="tip-links-grid">
-          ${parsedLinks.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="link-btn tip-link" onclick="event.stopPropagation()">${svgIcon('link')} ${escHtml(l.label)}</a>`).join('')}
+          ${parsedLinks.map(l => `<a href="${safeHref(l.url)}" target="_blank" rel="noopener noreferrer" class="link-btn tip-link" onclick="event.stopPropagation()">${svgIcon('link')} ${escHtml(l.label)}</a>`).join('')}
         </div>
       </div>`;
   }
@@ -2935,12 +3356,17 @@ let addressRow = '';
   if (item.address) {
       const addresses = item.address.split(/\n|\|/).filter(a => a.trim());
       if (addresses.length === 1) {
-          addressRow = `<div class="detail-row">${svgIcon('map')}<span class="dr-label">כתובת:</span><span class="dr-value" style="display:inline-flex;align-items:center;gap:6px;"><span>${hlHtml(addresses[0].trim(),q)}</span> <button class="icon-btn" onclick="fallbackCopy('${escHtml(addresses[0].trim().replace(/'/g, "\\'"))}', event)" title="העתק כתובת" style="width:26px;height:26px;color:var(--text-muted);">${svgIcon('copy')}</button></span></div>`;
+          const a0 = addresses[0].trim();
+          addressRow = `<div class="detail-row">${svgIcon('map')}<span class="dr-label">כתובת:</span><span class="dr-value" style="display:inline-flex;align-items:center;gap:6px;"><span>${hlHtml(a0,q)}</span> <button class="icon-btn" data-copy="${escHtml(a0)}" onclick="copyAttrText(this, event)" title="העתק כתובת" style="width:26px;height:26px;color:var(--text-muted);">${svgIcon('copy')}</button></span></div>`;
       } else {
-          const addrList = addresses.map(addr => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;background:var(--bg-card);padding:6px 10px;border-radius:4px;border:1px solid var(--border);"><span>${hlHtml(addr.trim(),q)}</span><button class="icon-btn" onclick="fallbackCopy('${escHtml(addr.trim().replace(/'/g, "\\'"))}', event)" title="העתק כתובת" style="width:26px;height:26px;flex-shrink:0;color:var(--text-muted);background:var(--bg-muted);">${svgIcon('copy')}</button></div>`).join('');
+          const addrList = addresses.map(addr => {
+              const ac = addr.trim();
+              return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;background:var(--bg-card);padding:6px 10px;border-radius:4px;border:1px solid var(--border);"><span>${hlHtml(ac,q)}</span><button class="icon-btn" data-copy="${escHtml(ac)}" onclick="copyAttrText(this, event)" title="העתק כתובת" style="width:26px;height:26px;flex-shrink:0;color:var(--text-muted);background:var(--bg-muted);">${svgIcon('copy')}</button></div>`;
+          }).join('');
           addressRow = `<div class="detail-row">${svgIcon('map')}<span class="dr-label">כתובות:</span><div class="dr-value" style="display:flex;flex-direction:column;width:100%;">${addrList}</div></div>`;
       }
-  }  const notesRow = item.notes ? `<div class="detail-row">${svgIcon('warn')}<span class="dr-label">הערות וסגירה:</span><span class="dr-value" style="color:var(--warning); font-weight:600;">${hlHtml(item.notes,q)}</span></div>` : '';
+  }  
+  const notesRow = item.notes ? `<div class="detail-row">${svgIcon('warn')}<span class="dr-label">הערות וסגירה:</span><span class="dr-value" style="color:var(--warning); font-weight:600;">${hlHtml(item.notes,q)}</span></div>` : '';
   const facilitiesRow = item.facilities ? `<div class="detail-row">${svgIcon('pin')}<span class="dr-label">מתקנים:</span><span class="dr-value">${hlHtml(item.facilities,q)}</span></div>` : '';
   const prepareRow = item.prepare ? `<div class="detail-row">${svgIcon('check')}<span class="dr-label">להכין מראש:</span><span class="dr-value" style="color:var(--success); font-weight:600;">${hlHtml(item.prepare,q)}</span></div>` : '';
   const weatherRow = item.weather ? `<div class="detail-row"><span class="dr-label">מזג אוויר מומלץ:</span><span class="dr-value">${hlHtml(item.weather,q)}</span></div>` : '';
@@ -2992,13 +3418,13 @@ function renderTipCard(item, q) {
   const tipLinks = buildTipLinks(item.link);
   let linksHtml = '';
   if (tipLinks.length === 1) {
-      linksHtml = `<a href="${tipLinks[0].url}" target="_blank" rel="noopener noreferrer" class="link-btn primary">${svgIcon('link')} ${escHtml(tipLinks[0].label || item.linkLabel || 'למידע נוסף')}</a>`;
+      linksHtml = `<a href="${safeHref(tipLinks[0].url)}" target="_blank" rel="noopener noreferrer" class="link-btn primary">${svgIcon('link')} ${escHtml(tipLinks[0].label || item.linkLabel || 'למידע נוסף')}</a>`;
   } else if (tipLinks.length > 1) {
       linksHtml = `
       <div class="tip-links-block">
         <div class="tip-links-title">${svgIcon('link')} קישורים ואפליקציות (${tipLinks.length})</div>
         <div class="tip-links-grid">
-          ${tipLinks.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="link-btn tip-link" onclick="event.stopPropagation()">${svgIcon('link')}${escHtml(l.label)}</a>`).join('')}
+          ${tipLinks.map(l => `<a href="${safeHref(l.url)}" target="_blank" rel="noopener noreferrer" class="link-btn tip-link" onclick="event.stopPropagation()">${svgIcon('link')}${escHtml(l.label)}</a>`).join('')}
         </div>
       </div>`;
   }
@@ -3394,7 +3820,7 @@ const qfTermsMap = {
           }).length;
       }
 
-      btn.innerHTML = `${origText} <span class="qf-badge">${count}</span>`;
+      btn.innerHTML = `<span class="cms-text-slot">${escHtml(origText)}</span> <span class="qf-badge">${count}</span>`;
   });
    
   const fCal = [...fi, ...fo].filter(i => i.dateVal > 0).sort((a,b) => a.dateVal - b.dateVal);
@@ -3420,8 +3846,8 @@ const qfTermsMap = {
       }
   }
 
-  // מרנדר לוח שנה בתוך לשונית מסלול רק אם אין חיפוש פעיל מיוחד
-  if (fCal.length && !q && q !== '__booking__' && q !== '__done__' && q !== '__cost__') {
+  // מרנדר לוח שנה בתוך לשונית מסלול רק אם אין חיפוש פעיל מיוחד ולא הוסתר ב-CMS
+  if (fCal.length && !q && q !== '__booking__' && q !== '__done__' && q !== '__cost__' && window.tripCms?.visibility?.showCalendar !== false) {
       itineraryHtml += renderCalendarPanel(fCal, q);
   }
   itineraryHtml += (fi.length || (!q && q!=='__booking__')) ? renderPanel(fi,'dayLabel','אטרקציה','itinerary',q) : `<p style="text-align:center;padding:64px 20px;color:var(--text-muted);font-size:14px">אין תוצאות לסינון זה.</p>`;
@@ -3468,7 +3894,8 @@ document.getElementById('count-itinerary').textContent = fi.length;
   document.getElementById('stat-booking').textContent     = state.bookedIds.size + '/' + bookingCount;
 
   updateUndoBtn();
-  window.scrollTo(0, scrollPos); 
+  if (typeof window.applyTripCmsToDom === 'function') window.applyTripCmsToDom();
+  window.scrollTo({ top: scrollPos, behavior: 'instant' });
 }
 
 /* =========================================================
@@ -3639,7 +4066,12 @@ const type = (document.getElementById('ef-type')?.value) || item.type;
     foodSol:g('ef-foodSol'), protein:g('ef-protein'), loadLevel:g('ef-loadLevel'), actionReq:g('ef-actionReq'), planB:g('ef-planB'), ziploc:g('ef-ziploc'), extraCost:g('ef-extraCost'), qaStatus:g('ef-qaStatus')
   };
   
-  updated.requiresBooking = needsBooking(updated.booking);
+  if (/(✅|כבר הוזמן|הוזמן מראש|שולם|בסיס קבוע|טופל|בוצע|already booked)/i.test(updated.booking || '')) {
+    updated.requiresBooking = true;
+    state.bookedIds.add(updated.id);
+  } else {
+    updated.requiresBooking = needsBooking(updated.booking);
+  }
   
   if (!updated.icon || updated.icon === '📍') updated.icon = detectIcon([updated.placeName, updated.description, updated.area, updated.address].join(' '));
   return updated;
@@ -3792,8 +4224,12 @@ updateUI();
       setTimeout(() => window.scrollTo({ top: savedScrollY, behavior: 'auto' }), 80);
   }
 
+  let scrollPersistTimer;
   window.addEventListener('scroll', () => {
-      try { localStorage.setItem(LS_SCROLL, String(Math.round(window.scrollY))); } catch {}
+      clearTimeout(scrollPersistTimer);
+      scrollPersistTimer = setTimeout(() => {
+          try { localStorage.setItem(LS_SCROLL, String(Math.round(window.scrollY))); } catch {}
+      }, 180);
   }, { passive: true });
 
   // כפתור איפוס כללי על הלוגו של TripMH (מחזיר להתחלה ללוח השנה)
@@ -3850,24 +4286,41 @@ updateUI();
       qfSlider.scrollLeft = qfScrollLeft - walk;
   });
 
-  // Quick Filters Click (עם הגנה נגד קליק בזמן גרירה)
-  document.querySelectorAll('.qf-btn').forEach(btn => {
-     btn.addEventListener('click', (e) => {
-        if (isQfDragging) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-        }
-        const isActive = btn.classList.contains('active');
-        if (!isActive) {
-           window.applySpecialFilter(btn.dataset.val);
-        } else {
-           window.applySpecialFilter('__all__');
-           const allStatBtn = document.querySelector(`.stat-item[data-val="__all__"]`);
-           if (allStatBtn) allStatBtn.classList.add('active');
-        }
-     });
+  // Quick Filters Click (Event Delegation — תומך גם בפילטרים חדשים שנוספו מה-CMS)
+  qfSlider.addEventListener('click', (e) => {
+     const btn = e.target.closest('.qf-btn');
+     if (!btn) return;
+     if (isQfDragging) {
+         e.preventDefault();
+         e.stopPropagation();
+         return;
+     }
+     const isActive = btn.classList.contains('active');
+     if (!isActive) {
+        window.applySpecialFilter(btn.dataset.val);
+     } else {
+        window.applySpecialFilter('__all__');
+        const allStatBtn = document.querySelector(`.stat-item[data-val="__all__"]`);
+        if (allStatBtn) allStatBtn.classList.add('active');
+     }
   });
+
+  // מודאל הוצאות קבועות מראש
+  const savePrepaid = () => {
+      const raw = (document.getElementById('prepaid-input')?.value || '').trim();
+      const num = raw === '' ? 0 : parseFloat(raw.replace(/[^\d.-]/g, ''));
+      if (isNaN(num) || num < 0) return addToast('יש להזין מספר תקין', 'error');
+      saveToHistory();
+      state.prepaidExpenses = num;
+      persistState();
+      updateUI();
+      document.getElementById('modal-prepaid').classList.add('hidden');
+      addToast('הוצאות קבועות עודכנו בהצלחה', 'success', undoLastAction);
+      if (!document.getElementById('modal-budget').classList.contains('hidden')) window.showBudgetBreakdown();
+  };
+  document.getElementById('prepaid-save')?.addEventListener('click', savePrepaid);
+  document.getElementById('prepaid-cancel')?.addEventListener('click', () => document.getElementById('modal-prepaid').classList.add('hidden'));
+  document.getElementById('prepaid-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') savePrepaid(); });
 
   // Theme
   document.getElementById('btn-theme').addEventListener('click', () => {
@@ -3978,21 +4431,25 @@ updateUI();
     addToast('גיבוי JSON מלא הורד בהצלחה', 'success');
   });
 
-  // Clear all
+  // Clear all (מוחק רק נתוני טיול — שומר על ערכת צבעים, CMS וחיבור Firebase)
   document.getElementById('btn-clear').addEventListener('click', () => {
-    showConfirm('מחק הכל', 'האם אתה בטוח שברצונך למחוק את כל הנתונים?', () => {
+    showConfirm('מחק הכל', 'האם אתה בטוח שברצונך למחוק את כל נתוני הטיול?', () => {
         saveToHistory();
-        try { localStorage.clear(); } catch {}
+        [LS_DATA, LS_COMPLETED, LS_BOOKED, LS_EXPANDED, LS_BUDGET, LS_PREPAID, LS_GROUPS, LS_SCROLL].forEach(k => {
+            try { localStorage.removeItem(k); } catch {}
+        });
         state.data = { itinerary:[], options:[], tips:[], checklist:[], dictionary:[] };
         state.completedIds = new Set();
         state.bookedIds    = new Set();
         state.expandedIds  = new Set();
         state.budgetToggles = {};
+        if (window.openGroups) window.openGroups.clear();
         state.activeTab    = 'itinerary';
         state.prepaidExpenses = 0;
+        persistState();
         updateUI();
         setTab('itinerary', true);
-        addToast('כל הנתונים נמחקו', 'neutral', undoLastAction);
+        addToast('כל נתוני הטיול נמחקו', 'neutral', undoLastAction);
     }, true);
   });
 
@@ -4106,9 +4563,29 @@ updateUI();
       addToast('📶 חיבור האינטרנט חזר', 'success');
   });
 
+  // סגירת כל מודאל בלחיצה על הרקע הכהה
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => {
+          if (e.target !== overlay) return;
+          if (overlay.id === 'cms-studio-modal') { document.getElementById('btn-cms-studio-discard')?.click(); return; }
+          overlay.classList.add('hidden');
+      });
+  });
+
+  // סגירת חלונות ותפריטים במקש Escape
+  document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!document.getElementById('cms-ctx-backdrop')?.hidden) { window.closeTripCmsCtx?.(); return; }
+      if (!document.getElementById('cms-live-drawer')?.hidden) { window.closeTripLiveDrawer?.(true); return; }
+      if (!document.getElementById('cms-quick-menu')?.hidden) { document.getElementById('cms-quick-menu').hidden = true; return; }
+      if (!document.getElementById('cms-studio-modal')?.classList.contains('hidden')) { document.getElementById('btn-cms-studio-discard')?.click(); return; }
+      document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => m.classList.add('hidden'));
+      closeMobilePreview();
+  });
+
   if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js?v=48')
+          navigator.serviceWorker.register('./sw.js')
               .then(reg => console.log('SW Registered', reg.scope))
               .catch(err => console.warn('SW Reg failed', err));
       });
@@ -4131,7 +4608,1160 @@ updateUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  initTripMhAdminAndCms();
 });
+
+/* =========================================================
+   👑 ADMIN AUTH (GOOGLE / FIREBASE) + FULL CMS ENGINE
+========================================================= */
+function initTripMhAdminAndCms() {
+  const LS_CMS = 'tripmh_cms_v1';
+  const LS_FB_CFG = 'tripmh_firebase_cfg_v1';
+  const LS_LOCAL_ADMIN = 'tripmh_local_admin_v1';
+  const LS_LEGAL_ACK = 'tripmh_legal_ack_v1';
+  const IS_SAFE_MODE = new URLSearchParams(location.search).get('safemode') === '1';
+
+  const ADMIN_EMAILS = ['meirhadad74@gmail.com', 'meirhadad75@gmail.com'];
+  // ניתן להטמיע כאן Firebase Config קבוע או להדביק ישירות מתוך כניסת האדמין באתר
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: '', authDomain: '', projectId: '', storageBucket: '', messagingSenderId: '', appId: ''
+  };
+
+  const DEFAULT_CMS = {
+    brandName: 'TripMH',
+    pageTitle: 'TripMH – מתכנן טיול חכם',
+    brandLogo: '',
+    searchPlaceholder: 'חיפוש חופשי במסלול, ציוד, טיפ...',
+    announcement: { enabled: false, text: '', tone: 'accent' },
+    tabs: {
+      itinerary:  { label: 'מסלול', visible: true },
+      options:    { label: 'אופציות', visible: true },
+      checklist:  { label: "צ'ק ליסט", visible: true },
+      tips:       { label: 'טיפים', visible: true },
+      dictionary: { label: 'מילון', visible: true }
+    },
+    quickFilters: [
+      { val: '__booking__', label: '🚨 דורש שריון', visible: true },
+      { val: '__qf__לינה', label: '🛏️ לינה', visible: true },
+      { val: '__qf__אוכל', label: '🍜 אוכל ושתייה', visible: true },
+      { val: '__qf__אטרקציה', label: '🎢 אטרקציות', visible: true },
+      { val: '__qf__קניות', label: '🛍️ קניות', visible: true },
+      { val: '__qf__תצפית', label: '🏙️ תצפיות', visible: true },
+      { val: '__qf__מרחצאות', label: '♨️ מרחצאות וספא', visible: true },
+      { val: '__qf__טבע', label: '🌿 פארקים וטבע', visible: true },
+      { val: '__qf__מוזיאון', label: '🏛️ מוזיאונים', visible: true },
+      { val: '__qf__היסטוריה', label: '⛩️ היסטוריה ותרבות', visible: true },
+      { val: '__qf__תחבורה', label: '🚆 תחבורה ולוגיסטיקה', visible: true }
+    ],
+    visibility: {
+      showSearch: true,
+      showQuickFilters: true,
+      showStatsBar: true,
+      showCalendar: true,
+      showThemeBtn: true,
+      showUploadBtn: true,
+      showFooter: true
+    },
+    layout: { radius: 12, fontScale: 100 },
+    theme: {
+      darkBg: '#0c0f14', darkCard: '#161c25', darkText: '#e8ecf2', darkAccent: '#22d3ee',
+      lightBg: '#f2f4f8', lightCard: '#ffffff', lightText: '#111827', lightAccent: '#0891b2',
+      customCss: ''
+    },
+    legal: {
+      footerText: '© {year} מאיר חדד — כל הזכויות שמורות.',
+      footerLink: 'תנאי שימוש וזכויות ⚖️',
+      modalTitle: '⚖️ זכויות יוצרים ותנאי שימוש — TripMH',
+      body: 'האתר TripMH, לרבות המבנה, העיצוב והכלים שבו, שייכים לבעל האתר ומוגנים בזכויות יוצרים. השימוש באפליקציה ובכלי התכנון הוא לשימוש אישי ועל אחריות המשתמש בלבד.'
+    },
+    textOverrides: {},
+    customCode: { enabled: true, htmlTop: '', htmlBottom: '', js: '' }
+  };
+
+  function mergeCms(raw = {}) {
+    const base = JSON.parse(JSON.stringify(DEFAULT_CMS));
+    const src = (raw && typeof raw === 'object') ? raw : {};
+    const mergedTabs = {};
+    Object.keys(base.tabs).forEach(k => { mergedTabs[k] = { ...base.tabs[k], ...(src.tabs?.[k] || {}) }; });
+    return {
+      ...base, ...src,
+      announcement: { ...base.announcement, ...(src.announcement || {}) },
+      tabs: mergedTabs,
+      quickFilters: Array.isArray(src.quickFilters) && src.quickFilters.length ? src.quickFilters : base.quickFilters,
+      visibility: { ...base.visibility, ...(src.visibility || {}) },
+      layout: { ...base.layout, ...(src.layout || {}) },
+      theme: { ...base.theme, ...(src.theme || {}) },
+      legal: { ...base.legal, ...(src.legal || {}) },
+      textOverrides: { ...base.textOverrides, ...(src.textOverrides || {}) },
+      customCode: { ...base.customCode, ...(src.customCode || {}) }
+    };
+  }
+
+  function loadCms() {
+    try { return mergeCms(JSON.parse(localStorage.getItem(LS_CMS) || '{}')); }
+    catch { return mergeCms({}); }
+  }
+
+  function getActiveFbConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_FB_CFG) || 'null');
+      if (saved && saved.apiKey && saved.projectId) return saved;
+    } catch {}
+    if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) return DEFAULT_FIREBASE_CONFIG;
+    return null;
+  }
+
+  function parseFbConfigText(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return null;
+    const s = text.indexOf('{'), e = text.lastIndexOf('}');
+    if (s === -1 || e === -1 || e <= s) throw new Error('לא נמצא אובייקט JSON תקין');
+    const objStr = text.slice(s, e + 1)
+      .replace(/\/\/.*$/gm, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/(['"])?([a-zA-Z0-9_]+)\1\s*:/g, '"$2":')
+      .replace(/'([^']*)'/g, '"$1"')
+      .replace(/,\s*}/g, '}');
+    const parsed = JSON.parse(objStr);
+    if (!parsed.apiKey || !parsed.projectId) throw new Error('חסרים apiKey או projectId');
+    return parsed;
+  }
+
+  const cmsState = {
+    cms: loadCms(),
+    draft: null,
+    studioTab: 'identity',
+    studioDirty: false,
+    liveEditMode: false,
+    clickTextEnabled: true,
+    liveSessionSnap: null,
+    liveSessionDirty: false,
+    liveDrawerSession: null,
+    lastJsonRollback: null,
+    lastHtmlTop: null,
+    lastHtmlBot: null,
+    lastJs: '',
+    localAdmin: localStorage.getItem(LS_LOCAL_ADMIN) === '1',
+    fb: { app: null, auth: null, db: null, user: null, mod: null, unsubCms: null, syncTimer: null }
+  };
+  window.tripCms = cmsState.cms;
+
+  function isAdminEmail(email = '') {
+    return ADMIN_EMAILS.includes(String(email || '').toLowerCase().trim());
+  }
+
+  function isCmsAdmin() {
+    if (getActiveFbConfig()) {
+      return Boolean(cmsState.fb.user && isAdminEmail(cmsState.fb.user.email));
+    }
+    return Boolean(cmsState.localAdmin);
+  }
+
+  function setSyncUi(kind, label) {
+    const dot = document.getElementById('cms-sync-dot');
+    const lbl = document.getElementById('cms-sync-status');
+    if (dot) dot.className = `cms-dot ${kind === 'online' ? '' : kind}`.trim();
+    if (lbl) lbl.textContent = label;
+  }
+
+  function updateAdminButtonUi() {
+    const btn = document.getElementById('btn-cms-admin');
+    if (!btn) return;
+    const logged = isCmsAdmin();
+    const user = cmsState.fb.user;
+    btn.classList.toggle('is-admin-logged', logged);
+    btn.classList.toggle('is-editing', cmsState.liveEditMode);
+
+    if (logged && user?.photoURL) {
+      btn.innerHTML = `<img src="${escHtml(user.photoURL)}" alt="Admin" />`;
+      btn.title = `אדמין מחובר (${user.email}) — לחץ לניהול האתר`;
+    } else if (logged) {
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
+      btn.title = 'מצב אדמין פעיל — לחץ לניהול ועריכת האתר';
+    } else {
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+      btn.title = 'כניסת אדמין לעריכת האתר';
+    }
+
+    const adminLbl = document.getElementById('cms-admin-label');
+    if (adminLbl) adminLbl.textContent = user ? '👑 ניהול האתר (ענן)' : '🛠️ ניהול האתר (מקומי)';
+
+    const authStatus = document.getElementById('admin-auth-status');
+    const hasFb = Boolean(getActiveFbConfig());
+    const btnG = document.getElementById('btn-admin-google-login');
+    const btnSync = document.getElementById('btn-admin-sync-now');
+    const btnLoc = document.getElementById('btn-admin-local-mode');
+    const btnOut = document.getElementById('btn-admin-logout');
+
+    if (user && isAdminEmail(user.email)) {
+      if (authStatus) authStatus.innerHTML = `🟢 מחובר כאדמין: <strong>${escHtml(user.email)}</strong><br>השינויים והמסלול מסונכרנים אוטומטית לענן.`;
+      if (btnG) btnG.style.display = 'none';
+      if (btnSync) btnSync.style.display = 'flex';
+      if (btnLoc) btnLoc.style.display = 'none';
+      if (btnOut) btnOut.style.display = 'flex';
+      setSyncUi('online', 'מסונכרן לענן ✓');
+    } else if (user) {
+      if (authStatus) authStatus.innerHTML = `⚠️ החשבון <strong>${escHtml(user.email)}</strong> אינו מוגדר כאדמין. עריכת האתר חסומה לחשבון זה.`;
+      if (btnG) btnG.style.display = 'none';
+      if (btnSync) btnSync.style.display = 'flex';
+      if (btnLoc) btnLoc.style.display = 'none';
+      if (btnOut) btnOut.style.display = 'flex';
+      setSyncUi('local', 'משתמש רגיל');
+    } else if (hasFb) {
+      if (authStatus) authStatus.textContent = 'התחבר עם חשבון Google של מנהל האתר כדי לפתוח את כלי העריכה המלאים וסנכרון הענן.';
+      if (btnG) btnG.style.display = 'flex';
+      if (btnSync) btnSync.style.display = 'none';
+      if (btnLoc) btnLoc.style.display = 'none';
+      if (btnOut) btnOut.style.display = 'none';
+      setSyncUi('local', 'מנותק');
+    } else {
+      if (authStatus) authStatus.textContent = cmsState.localAdmin
+        ? '🛠️ מצב עריכה מקומי פעיל. להפעלת התחברות Google וסנכרון ענן, הדבק את הגדרות ה-Firebase למטה.'
+        : 'להפעלת התחברות Google של אדמין וסנכרון ענן, הדבק Firebase Config למטה — או הפעל מצב עריכה מקומי מיד.';
+      if (btnG) btnG.style.display = 'none';
+      if (btnSync) btnSync.style.display = 'none';
+      if (btnLoc) btnLoc.style.display = cmsState.localAdmin ? 'none' : 'flex';
+      if (btnOut) btnOut.style.display = cmsState.localAdmin ? 'flex' : 'none';
+      setSyncUi('local', cmsState.localAdmin ? 'שמירה מקומית ✓' : 'אורח');
+    }
+
+    const fbArea = document.getElementById('admin-fb-cfg-input');
+    const activeCfg = getActiveFbConfig();
+    if (fbArea && document.activeElement !== fbArea) {
+      fbArea.value = activeCfg ? JSON.stringify(activeCfg, null, 2) : '';
+    }
+  }
+
+  async function initFirebaseForTripMh() {
+    const cfg = getActiveFbConfig();
+    if (!cfg) { updateAdminButtonUi(); return; }
+    try {
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'),
+        import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js'),
+        import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')
+      ]);
+      cmsState.fb.mod = { appMod, authMod, fsMod };
+      cmsState.fb.app = appMod.initializeApp(cfg);
+      cmsState.fb.auth = authMod.getAuth(cmsState.fb.app);
+      cmsState.fb.db = fsMod.getFirestore(cmsState.fb.app);
+
+      // האזנה גלובלית להגדרות האתר (CMS)
+      cmsState.fb.unsubCms = fsMod.onSnapshot(fsMod.doc(cmsState.fb.db, 'tripMhGlobal', 'cms'), snap => {
+        if (!snap.exists() || cmsState.liveDrawerSession) return;
+        cmsState.cms = mergeCms(snap.data());
+        window.tripCms = cmsState.cms;
+        try { localStorage.setItem(LS_CMS, JSON.stringify(cmsState.cms)); } catch {}
+        rebuildQuickFiltersFromCms();
+        updateUI();
+        setSyncUi('online', 'מסונכרן לענן ✓');
+      }, () => {});
+
+      authMod.getRedirectResult(cmsState.fb.auth).catch(() => {});
+
+      authMod.onAuthStateChanged(cmsState.fb.auth, async user => {
+        cmsState.fb.user = user;
+        if (!isCmsAdmin() && cmsState.liveEditMode) setLiveEditMode(false);
+        updateAdminButtonUi();
+        if (user) {
+          await pullTripDataFromCloud(user.uid);
+        }
+      });
+    } catch (err) {
+      console.warn('TripMH Firebase init error:', err);
+      updateAdminButtonUi();
+    }
+  }
+
+  async function pullTripDataFromCloud(uid) {
+    if (!cmsState.fb.db || !cmsState.fb.mod || !uid) return;
+    try {
+      const { doc, getDoc } = cmsState.fb.mod.fsMod;
+      const snap = await getDoc(doc(cmsState.fb.db, 'tripMhUsers', uid));
+      if (!snap.exists()) return;
+      const remote = snap.data();
+      if (remote?.data && (state.data.itinerary.length === 0 || (remote.updatedAt || '') > (lsGet('tripmh_updated_at', '')))) {
+        state.data = {
+          itinerary: remote.data.itinerary || [],
+          options: remote.data.options || [],
+          tips: remote.data.tips || [],
+          checklist: remote.data.checklist || [],
+          dictionary: remote.data.dictionary || []
+        };
+        if (Array.isArray(remote.completedIds)) state.completedIds = new Set(remote.completedIds);
+        if (Array.isArray(remote.bookedIds)) state.bookedIds = new Set(remote.bookedIds);
+        if (remote.budgetToggles) state.budgetToggles = remote.budgetToggles;
+        if (remote.prepaidExpenses !== undefined) state.prepaidExpenses = remote.prepaidExpenses;
+        lsSet('tripmh_updated_at', remote.updatedAt || new Date().toISOString());
+        lsSet(LS_DATA, state.data);
+        lsSet(LS_COMPLETED, [...state.completedIds]);
+        lsSet(LS_BOOKED, [...state.bookedIds]);
+        lsSet(LS_BUDGET, state.budgetToggles);
+        lsSet(LS_PREPAID, state.prepaidExpenses);
+        updateUI();
+      }
+    } catch (err) { console.warn('Cloud pull skipped:', err); }
+  }
+
+  async function pushTripDataToCloud(showMsg = false) {
+    if (!cmsState.fb.db || !cmsState.fb.mod || !cmsState.fb.user) return;
+    try {
+      const { doc, setDoc } = cmsState.fb.mod.fsMod;
+      const now = new Date().toISOString();
+      const payload = {
+        updatedAt: now,
+        ownerEmail: cmsState.fb.user.email || '',
+        data: state.data,
+        completedIds: [...state.completedIds],
+        bookedIds: [...state.bookedIds],
+        budgetToggles: state.budgetToggles,
+        prepaidExpenses: state.prepaidExpenses
+      };
+      if (new Blob([JSON.stringify(payload)]).size > 950000) {
+        if (showMsg) addToast('הנתונים גדולים מ-1MB — השתמש בגיבוי JSON מקומי', 'warning');
+        return;
+      }
+      setSyncUi('saving', 'שומר לענן...');
+      await setDoc(doc(cmsState.fb.db, 'tripMhUsers', cmsState.fb.user.uid), payload, { merge: true });
+      lsSet('tripmh_updated_at', now);
+      setSyncUi('online', 'מסונכרן לענן ✓');
+      if (showMsg) addToast('☁️ נתוני הטיול סונכרנו לענן בהצלחה!', 'success');
+    } catch (err) {
+      setSyncUi('error', 'שגיאת סנכרון');
+      if (showMsg) addToast(`שגיאת סנכרון ענן: ${err.message}`, 'error');
+    }
+  }
+
+  window.scheduleTripCloudSync = function() {
+    if (!cmsState.fb.user || !cmsState.fb.db) return;
+    clearTimeout(cmsState.fb.syncTimer);
+    cmsState.fb.syncTimer = setTimeout(() => pushTripDataToCloud(false), 1200);
+  };
+
+  async function saveCmsConfig(nextCms = cmsState.cms, msg = '✅ שינויי האתר נשמרו ופורסמו!') {
+    cmsState.cms = mergeCms(nextCms);
+    window.tripCms = cmsState.cms;
+    try { localStorage.setItem(LS_CMS, JSON.stringify(cmsState.cms)); } catch {}
+    rebuildQuickFiltersFromCms();
+    applyTripCmsToDom();
+
+    if (cmsState.fb.db && cmsState.fb.mod && cmsState.fb.user && isAdminEmail(cmsState.fb.user.email)) {
+      if (new Blob([JSON.stringify(cmsState.cms)]).size > 950000) {
+        addToast('הגדרות ה-CMS חורגות מ-1MB (הקטן לוגו ונסה שוב)', 'error');
+        return;
+      }
+      setSyncUi('saving', 'שומר לענן...');
+      try {
+        const { doc, setDoc } = cmsState.fb.mod.fsMod;
+        await setDoc(doc(cmsState.fb.db, 'tripMhGlobal', 'cms'), JSON.parse(JSON.stringify(cmsState.cms)));
+        setSyncUi('online', 'מסונכרן לענן ✓');
+      } catch (err) {
+        setSyncUi('error', 'שגיאת שמירה');
+        addToast(`שגיאת שמירת CMS בענן (פרסם firestore.rules): ${err.message}`, 'error');
+        return;
+      }
+    }
+    if (msg) addToast(msg, 'success');
+  }
+  window.saveTripCmsConfig = saveCmsConfig;
+
+  function applyCmsTheme(cms = cmsState.cms) {
+    let st = document.getElementById('tripmh-cms-theme-style');
+    if (!st) { st = document.createElement('style'); st.id = 'tripmh-cms-theme-style'; document.head.appendChild(st); }
+    const th = cms.theme || {};
+    const ly = cms.layout || {};
+    const rad = Math.max(4, Math.min(26, Number(ly.radius) || 12));
+    const scale = Math.max(85, Math.min(120, Number(ly.fontScale) || 100));
+    const safeCss = IS_SAFE_MODE ? '' : String(th.customCss || '').replace(/<\/style/gi, '');
+    st.textContent = `
+      html { font-size: ${Math.round(16 * scale / 100)}px; }
+      :root {
+        --bg: ${th.darkBg || '#0c0f14'};
+        --bg-card: ${th.darkCard || '#161c25'};
+        --text: ${th.darkText || '#e8ecf2'};
+        --accent: ${th.darkAccent || '#22d3ee'};
+        --accent-glow: color-mix(in srgb, var(--accent) 13%, transparent);
+        --accent-border: color-mix(in srgb, var(--accent) 30%, transparent);
+        --r: ${rad}px;
+      }
+      html.light {
+        --bg: ${th.lightBg || '#f2f4f8'};
+        --bg-card: ${th.lightCard || '#ffffff'};
+        --text: ${th.lightText || '#111827'};
+        --accent: ${th.lightAccent || '#0891b2'};
+        --accent-glow: color-mix(in srgb, var(--accent) 10%, transparent);
+        --accent-border: color-mix(in srgb, var(--accent) 26%, transparent);
+      }
+      ${safeCss}
+    `;
+  }
+
+  function rebuildQuickFiltersFromCms() {
+    const host = document.getElementById('quick-filters');
+    if (!host) return;
+    const list = (cmsState.cms.quickFilters || []).filter(f => f.visible !== false);
+    const activeVal = state.searchQuery;
+    host.innerHTML = list.map(f =>
+      `<button class="qf-btn${activeVal === f.val ? ' active' : ''}" data-val="${escHtml(f.val)}" data-orig="${escHtml(f.label)}"><span class="cms-text-slot">${escHtml(f.label)}</span></button>`
+    ).join('');
+  }
+
+  function registerEditableNodes() {
+    const skipInside = '#cms-studio-modal, #cms-live-drawer, #cms-quick-menu, #cms-ctx-backdrop, #cms-floating-dock, #modal-admin, #modal-edit, #modal-budget, #modal-confirm, #modal-upload, #modal-export, #modal-prepaid, #modal-legal, #toast-container';
+    document.querySelectorAll('.stat-lbl, .empty-title, .empty-sub, #site-footer-text, #btn-open-legal').forEach((el, i) => {
+      if (el.dataset.cmsText || el.closest(skipInside)) return;
+      const key = el.id ? `id:${el.id}` : (el.closest('.stat-item')?.dataset.val ? `stat:${el.closest('.stat-item').dataset.val}` : `el:${i}`);
+      el.dataset.cmsText = key;
+      if (!el.dataset.cmsDefaultText) el.dataset.cmsDefaultText = el.textContent.trim();
+    });
+    const si = document.getElementById('search-input');
+    if (si && !si.dataset.cmsPhKey) {
+      si.dataset.cmsPhKey = 'ph:search-input';
+      si.dataset.cmsDefaultPh = si.placeholder || '';
+    }
+  }
+
+  function applyCustomCode(forceJs = false) {
+    const cc = cmsState.cms.customCode || {};
+    const on = cc.enabled !== false && !IS_SAFE_MODE;
+    const topEl = document.getElementById('cms-custom-html-top');
+    if (topEl) {
+      const h = on ? String(cc.htmlTop || '').trim() : '';
+      topEl.hidden = !h;
+      if (cmsState.lastHtmlTop !== h) { topEl.innerHTML = h; cmsState.lastHtmlTop = h; }
+    }
+    const botEl = document.getElementById('cms-custom-html-bottom');
+    if (botEl) {
+      const h = on ? String(cc.htmlBottom || '').trim() : '';
+      botEl.hidden = !h;
+      if (cmsState.lastHtmlBot !== h) { botEl.innerHTML = h; cmsState.lastHtmlBot = h; }
+    }
+    window.TRIPMH_API = { state, cmsState, updateUI, persistState, addToast, setTab };
+    const js = on ? String(cc.js || '').trim() : '';
+    if (js && (forceJs || js !== cmsState.lastJs)) {
+      cmsState.lastJs = js;
+      try { new Function('api', js)(window.TRIPMH_API); }
+      catch (err) { addToast(`שגיאת JS מותאם: ${err.message}`, 'error'); }
+    } else if (!js) cmsState.lastJs = '';
+  }
+
+  function applyTripCmsToDom() {
+    const cms = cmsState.cms;
+    registerEditableNodes();
+    applyCmsTheme(cms);
+
+    if (cms.pageTitle) document.title = cms.pageTitle;
+    const titleEl = document.querySelector('#app-logo .logo-title');
+    if (titleEl && cms.brandName) titleEl.textContent = cms.brandName;
+    const logoBox = document.querySelector('#app-logo .logo-icon');
+    if (logoBox) {
+      if (cms.brandLogo) {
+        logoBox.innerHTML = `<img src="${escHtml(cms.brandLogo)}" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />`;
+      } else if (!logoBox.querySelector('svg')) {
+        logoBox.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      }
+    }
+
+    const si = document.getElementById('search-input');
+    if (si) si.placeholder = cms.textOverrides?.['ph:search-input'] || cms.searchPlaceholder || si.dataset.cmsDefaultPh || '';
+
+    const ann = document.getElementById('site-announcement-bar');
+    if (ann) {
+      const show = Boolean(cms.announcement?.enabled && String(cms.announcement?.text || '').trim());
+      ann.hidden = !show;
+      ann.className = `site-announcement-bar tone-${cms.announcement?.tone || 'accent'}`;
+      const at = document.getElementById('site-announcement-text');
+      if (at) at.textContent = cms.announcement?.text || '';
+    }
+
+    document.querySelectorAll('#tab-bar .tab-btn').forEach(btn => {
+      const cfg = cms.tabs?.[btn.dataset.tab];
+      if (!cfg) return;
+      btn.style.display = cfg.visible === false ? 'none' : '';
+      const lbl = btn.querySelector('.tab-lbl');
+      if (lbl && cfg.label) lbl.textContent = cfg.label;
+    });
+
+    const v = cms.visibility || {};
+    document.querySelector('.search-wrap')?.classList.toggle('hidden', v.showSearch === false);
+    document.getElementById('quick-filters')?.classList.toggle('hidden', v.showQuickFilters === false);
+    if (v.showStatsBar === false) {
+      const sb = document.getElementById('stats-bar');
+      if (sb) sb.style.display = 'none';
+    }
+    document.getElementById('btn-theme')?.classList.toggle('hidden', v.showThemeBtn === false);
+    document.getElementById('btn-upload')?.classList.toggle('hidden', v.showUploadBtn === false);
+    document.getElementById('site-footer')?.classList.toggle('hidden', v.showFooter === false);
+
+    const year = new Date().getFullYear();
+    const lg = cms.legal || {};
+    const ft = document.getElementById('site-footer-text');
+    if (ft && !cms.textOverrides?.['id:site-footer-text']) {
+      ft.textContent = (lg.footerText || '© {year} מאיר חדד — כל הזכויות שמורות.').replace('{year}', year);
+    }
+    const fl = document.getElementById('btn-open-legal');
+    if (fl && !cms.textOverrides?.['id:btn-open-legal']) {
+      fl.textContent = lg.footerLink || 'תנאי שימוש וזכויות ⚖️';
+    }
+
+    const ov = cms.textOverrides || {};
+    document.querySelectorAll('[data-cms-text]').forEach(el => {
+      const val = ov[el.dataset.cmsText];
+      if (val !== undefined && val !== '') el.textContent = val;
+      else if (el.dataset.cmsDefaultText && el.id !== 'site-footer-text' && el.id !== 'btn-open-legal') el.textContent = el.dataset.cmsDefaultText;
+    });
+
+    applyCustomCode(false);
+    if (cmsState.liveEditMode) mountLiveEditPencils();
+  }
+  window.applyTripCmsToDom = applyTripCmsToDom;
+
+  function compressImg(file, maxW = 256) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const sc = Math.min(1, maxW / img.width);
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          resolve(cv.toDataURL('image/jpeg', 0.84));
+        };
+        img.onerror = reject; img.src = r.result;
+      };
+      r.onerror = reject; r.readAsDataURL(file);
+    });
+  }
+
+  function attachPencil(el, title, onClick) {
+    if (!el) return;
+    el.setAttribute('data-live-editable', '1');
+    el.querySelector(':scope > .live-edit-pencil')?.remove();
+    const p = document.createElement('span');
+    p.className = 'live-edit-pencil'; p.title = `ערוך: ${title}`; p.textContent = '✏️';
+    p.onclick = e => { e.preventDefault(); e.stopPropagation(); onClick(el); };
+    el.appendChild(p);
+  }
+
+  function mountLiveEditPencils() {
+    if (!cmsState.liveEditMode) return;
+    attachPencil(document.getElementById('app-logo'), 'לוגו ושם האתר', el => openLiveDrawer({
+      el, title: 'עריכת לוגו ושם האתר',
+      fields: [
+        { label: 'שם המותג', get: () => cmsState.cms.brandName, set: v => cmsState.cms.brandName = v },
+        { label: 'כותרת לשונית הדפדפן', get: () => cmsState.cms.pageTitle, set: v => cmsState.cms.pageTitle = v },
+        { label: 'לוגו (URL או העלאה — ריק לסמל מקורי)', type: 'image', get: () => cmsState.cms.brandLogo, set: v => cmsState.cms.brandLogo = v }
+      ]
+    }));
+    document.querySelectorAll('#tab-bar .tab-btn').forEach(btn => {
+      const k = btn.dataset.tab;
+      if (!cmsState.cms.tabs?.[k]) return;
+      attachPencil(btn, `לשונית ${cmsState.cms.tabs[k].label}`, el => openLiveDrawer({
+        el, title: `עריכת לשונית (${k})`,
+        fields: [
+          { label: 'שם הלשונית', get: () => cmsState.cms.tabs[k].label, set: v => cmsState.cms.tabs[k].label = v },
+          { label: 'הצג לשונית', type: 'checkbox', get: () => cmsState.cms.tabs[k].visible !== false, set: v => cmsState.cms.tabs[k].visible = v }
+        ]
+      }));
+    });
+    document.querySelectorAll('#tab-content .card[data-id]').forEach(card => {
+      const id = card.getAttribute('data-id');
+      attachPencil(card, 'עריכת פריט', () => openEdit(id));
+    });
+    attachPencil(document.getElementById('site-announcement-bar'), 'פס הודעה', () => openCmsStudio('identity'));
+    attachPencil(document.getElementById('site-footer'), 'פוטר וזכויות', () => openCmsStudio('identity'));
+  }
+
+  function openLiveDrawer(spec) {
+    if (cmsState.liveDrawerSession) closeLiveDrawer(true);
+    cmsState.liveDrawerSession = { spec, snap: JSON.parse(JSON.stringify(cmsState.cms)) };
+    document.getElementById('cms-live-title').textContent = `✏️ ${spec.title}`;
+    const body = document.getElementById('cms-live-fields');
+    body.innerHTML = '';
+
+    spec.fields.forEach(f => {
+      const wrap = document.createElement('div');
+      wrap.className = 'edit-group';
+      if (f.type === 'checkbox') {
+        wrap.innerHTML = `<label class="cms-toggle-row"><input type="checkbox" ${f.get() ? 'checked' : ''} /><span>${escHtml(f.label)}</span></label>`;
+        wrap.querySelector('input').onchange = e => { f.set(e.target.checked); applyTripCmsToDom(); };
+      } else if (f.type === 'image') {
+        wrap.innerHTML = `<label class="edit-label">${escHtml(f.label)}</label><div style="display:flex;gap:6px;"><input class="edit-input" dir="ltr" style="flex:1;" value="${escHtml(f.get() || '')}" /><label class="cms-dock-btn is-primary" style="display:flex;align-items:center;cursor:pointer;">📷<input type="file" accept="image/*" hidden /></label></div>`;
+        const inp = wrap.querySelector('input:not([type="file"])');
+        inp.oninput = () => { f.set(inp.value); applyTripCmsToDom(); };
+        wrap.querySelector('input[type="file"]').onchange = async e => {
+          const file = e.target.files?.[0]; if (!file) return;
+          const url = await compressImg(file, 256);
+          f.set(url); inp.value = url; applyTripCmsToDom();
+        };
+      } else {
+        wrap.innerHTML = `<label class="edit-label">${escHtml(f.label)}</label>${f.type === 'textarea' ? `<textarea class="edit-input" rows="3"></textarea>` : `<input class="edit-input" />`}`;
+        const inp = wrap.querySelector('input, textarea');
+        inp.value = f.get() ?? '';
+        inp.oninput = () => { f.set(inp.value); applyTripCmsToDom(); };
+      }
+      body.appendChild(wrap);
+    });
+
+    document.getElementById('btn-cms-live-save').onclick = async () => {
+      cmsState.liveSessionDirty = true;
+      cmsState.liveDrawerSession = null;
+      await saveCmsConfig(cmsState.cms);
+      closeLiveDrawer(false);
+    };
+    document.getElementById('cms-live-drawer').hidden = false;
+  }
+
+  function closeLiveDrawer(revert = false) {
+    if (revert && cmsState.liveDrawerSession) {
+      cmsState.cms = mergeCms(cmsState.liveDrawerSession.snap);
+      window.tripCms = cmsState.cms;
+      applyTripCmsToDom();
+    }
+    cmsState.liveDrawerSession = null;
+    const d = document.getElementById('cms-live-drawer');
+    if (d) d.hidden = true;
+  }
+  window.closeTripLiveDrawer = closeLiveDrawer;
+
+  function setLiveEditMode(on) {
+    const next = Boolean(on && isCmsAdmin());
+    if (next && !cmsState.liveEditMode) {
+      cmsState.liveSessionSnap = JSON.parse(JSON.stringify(cmsState.cms));
+      cmsState.liveSessionDirty = false;
+      cmsState.clickTextEnabled = true;
+    } else if (!next) {
+      cmsState.liveSessionSnap = null; cmsState.liveSessionDirty = false;
+      closeCtxMenu(); closeLiveDrawer(true);
+    }
+    cmsState.liveEditMode = next;
+    document.body.classList.toggle('live-edit-mode', next);
+    document.body.classList.toggle('cms-text-edit-mode', next && cmsState.clickTextEnabled);
+    document.getElementById('cms-floating-dock').hidden = !next;
+    document.getElementById('btn-dock-click-text')?.classList.toggle('is-active', cmsState.clickTextEnabled);
+    const tBtn = document.getElementById('btn-cms-toggle-live');
+    if (tBtn) tBtn.textContent = next ? '✅ שמור וצא מעריכה' : '🪄 מצב עריכה חי בדף';
+    document.getElementById('cms-quick-menu').hidden = true;
+    updateAdminButtonUi();
+
+    if (next) {
+      mountLiveEditPencils();
+      addToast('✏️ מצב עריכה חי פעיל — לחץ על טקסט/עיפרון או לחיצה ארוכה/קליק ימני על כל אלמנט', 'success');
+    } else {
+      document.querySelectorAll('.live-edit-pencil').forEach(p => p.remove());
+      document.querySelectorAll('[data-live-editable]').forEach(e => e.removeAttribute('data-live-editable'));
+    }
+  }
+
+  let activeCtxEl = null;
+  function closeCtxMenu() {
+    const b = document.getElementById('cms-ctx-backdrop');
+    if (b) b.hidden = true;
+    if (activeCtxEl) { activeCtxEl.classList.remove('cms-inspected-target'); activeCtxEl = null; }
+  }
+  window.closeTripCmsCtx = closeCtxMenu;
+
+  function openDirectTextEditor(el) {
+    const key = el?.dataset?.cmsText;
+    if (!key) return;
+    openLiveDrawer({
+      el, title: 'עריכת טקסט ישירה',
+      fields: [{
+        label: 'טקסט חדש (ריק = ברירת מחדל)', type: 'textarea',
+        get: () => cmsState.cms.textOverrides?.[key] ?? el.textContent.trim(),
+        set: v => { if (v.trim()) cmsState.cms.textOverrides[key] = v.trim(); else delete cmsState.cms.textOverrides[key]; }
+      }]
+    });
+  }
+
+  function openCtxMenu(target, x, y) {
+    if (!target || target.closest('#cms-studio-modal, #cms-live-drawer, #cms-ctx-backdrop, #cms-floating-dock, #cms-quick-menu, #modal-admin')) return;
+    closeCtxMenu();
+    const card = target.closest('.card[data-id]');
+    const qfBtn = target.closest('.qf-btn');
+    const phEl = target.closest('[data-cms-ph-key]');
+    const txt = target.closest('[data-cms-text]');
+    const actions = [];
+
+    if (card) actions.push({ icon: '📝', label: 'ערוך פריט זה במלואו', primary: true, run: () => openEdit(card.getAttribute('data-id')) });
+    if (qfBtn) {
+      const idx = cmsState.cms.quickFilters.findIndex(f => f.val === qfBtn.dataset.val);
+      if (idx >= 0) {
+        actions.push({
+          icon: '🏷️', label: `ערוך פילטר: ${cmsState.cms.quickFilters[idx].label}`, primary: !card,
+          run: () => openLiveDrawer({
+            el: qfBtn, title: 'עריכת פילטר מהיר',
+            fields: [
+              { label: 'כיתוב הפילטר', get: () => cmsState.cms.quickFilters[idx].label, set: v => { cmsState.cms.quickFilters[idx].label = v; rebuildQuickFiltersFromCms(); updateUI(); } },
+              { label: 'הצג פילטר', type: 'checkbox', get: () => cmsState.cms.quickFilters[idx].visible !== false, set: v => { cmsState.cms.quickFilters[idx].visible = v; rebuildQuickFiltersFromCms(); updateUI(); } }
+            ]
+          })
+        });
+      }
+    }
+    if (phEl) actions.push({
+      icon: '⌨️', label: 'ערוך טקסט רמז בחיפוש', primary: !card && !qfBtn,
+      run: () => openLiveDrawer({
+        el: phEl, title: 'עריכת טקסט שורת החיפוש',
+        fields: [{ label: 'טקסט רמז', get: () => cmsState.cms.searchPlaceholder, set: v => { cmsState.cms.searchPlaceholder = v; delete cmsState.cms.textOverrides['ph:search-input']; } }]
+      })
+    });
+    if (txt) actions.push({ icon: '✏️', label: `ערוך טקסט: "${txt.textContent.trim().slice(0, 26)}"`, primary: !card && !qfBtn && !phEl, run: () => openDirectTextEditor(txt) });
+    actions.push(
+      { sep: true },
+      { icon: '🎨', label: 'צבעים, פריסה ו-CSS חי', run: () => openCmsStudio('design') },
+      { icon: '🧭', label: 'לשוניות, פילטרים ותצוגה', run: () => openCmsStudio('nav') },
+      { icon: '🎛️', label: 'פתח סטודיו עריכת הכל', run: () => openCmsStudio('identity') }
+    );
+
+    const el = card || qfBtn || phEl || txt || target;
+    activeCtxEl = el; el.classList.add('cms-inspected-target');
+    document.getElementById('cms-ctx-title').textContent = card ? '📌 כרטיס במסלול' : (qfBtn ? '🏷️ פילטר מהיר' : (txt ? '✏️ אלמנט טקסט' : '🛠️ עריכת אלמנט'));
+    document.getElementById('cms-ctx-sub').textContent = (card?.querySelector('.card-title')?.textContent || qfBtn?.dataset.orig || txt?.textContent || 'שליטה מלאה ללא קוד').trim().slice(0, 44);
+
+    const host = document.getElementById('cms-ctx-actions');
+    host.innerHTML = '';
+    actions.forEach(a => {
+      if (a.sep) { host.insertAdjacentHTML('beforeend', '<div class="cms-ctx-sep"></div>'); return; }
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = `cms-ctx-btn ${a.primary ? 'is-primary' : ''}`;
+      b.innerHTML = `<span>${a.icon}</span><span>${escHtml(a.label)}</span>`;
+      b.onclick = () => { closeCtxMenu(); a.run(); };
+      host.appendChild(b);
+    });
+
+    const backdrop = document.getElementById('cms-ctx-backdrop');
+    const menu = document.getElementById('cms-ctx-menu');
+    backdrop.hidden = false;
+    if (window.innerWidth > 640) {
+      menu.style.left = `${Math.max(12, Math.min(window.innerWidth - 312, x))}px`;
+      menu.style.top = `${Math.max(12, Math.min(window.innerHeight - 260, y))}px`;
+    }
+  }
+
+  function openCmsStudio(tab = 'identity') {
+    if (!isCmsAdmin()) { document.getElementById('modal-admin').classList.remove('hidden'); return; }
+    document.getElementById('cms-quick-menu').hidden = true;
+    cmsState.draft = JSON.parse(JSON.stringify(cmsState.cms));
+    cmsState.studioTab = tab;
+    cmsState.studioDirty = false;
+    document.getElementById('cms-studio-modal').classList.remove('hidden');
+    renderStudioTab(tab);
+  }
+
+  function renderStudioTab(tab) {
+    cmsState.studioTab = tab;
+    document.querySelectorAll('#cms-studio-tabs [data-cms-tab]').forEach(b => b.classList.toggle('active', b.dataset.cmsTab === tab));
+    const body = document.getElementById('cms-studio-body');
+    const d = cmsState.draft;
+    const markDirty = () => {
+      cmsState.studioDirty = true;
+      const st = document.getElementById('cms-studio-status');
+      if (st) { st.textContent = '🟡 יש שינויים שטרם נשמרו'; st.style.color = 'var(--warning)'; }
+    };
+
+    if (tab === 'identity') {
+      body.innerHTML = `
+        <div class="cms-sub-card">
+          <h4>🏷️ זהות ולוגו האתר</h4>
+          <div class="edit-row">
+            <div class="edit-group"><label class="edit-label">שם האתר</label><input id="st-brand" class="edit-input" value="${escHtml(d.brandName)}" /></div>
+            <div class="edit-group"><label class="edit-label">כותרת בלשונית הדפדפן</label><input id="st-title" class="edit-input" value="${escHtml(d.pageTitle)}" /></div>
+          </div>
+          <div class="edit-group"><label class="edit-label">טקסט רמז בחיפוש</label><input id="st-ph" class="edit-input" value="${escHtml(d.searchPlaceholder)}" /></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="st-logo" class="edit-input" dir="ltr" style="flex:1;" placeholder="קישור לוגו (ריק = אייקון מקורי)" value="${escHtml(d.brandLogo)}" />
+            <button type="button" id="st-pick-logo" class="cms-dock-btn is-primary">📷 העלה</button>
+          </div>
+        </div>
+        <div class="cms-sub-card">
+          <h4>📢 פס הודעה עליון</h4>
+          <label class="cms-toggle-row"><input type="checkbox" id="st-ann-on" ${d.announcement?.enabled ? 'checked' : ''} /><span>הצג פס הודעה בראש האתר</span></label>
+          <div class="edit-row">
+            <input id="st-ann-txt" class="edit-input" style="flex:2;" placeholder="טקסט ההודעה..." value="${escHtml(d.announcement?.text || '')}" />
+            <select id="st-ann-tone" class="edit-input" style="flex:1;">
+              <option value="accent" ${d.announcement?.tone === 'accent' ? 'selected' : ''}>💠 תכלת</option>
+              <option value="warning" ${d.announcement?.tone === 'warning' ? 'selected' : ''}>✨ זהב</option>
+              <option value="success" ${d.announcement?.tone === 'success' ? 'selected' : ''}>✅ ירוק</option>
+              <option value="danger" ${d.announcement?.tone === 'danger' ? 'selected' : ''}>⚠️ אדום</option>
+            </select>
+          </div>
+        </div>
+        <div class="cms-sub-card">
+          <h4>⚖️ פוטר וזכויות יוצרים</h4>
+          <div class="edit-row">
+            <input id="st-leg-ft" class="edit-input" placeholder="טקסט פוטר ({year} לשנה)" value="${escHtml(d.legal?.footerText || '')}" />
+            <input id="st-leg-lnk" class="edit-input" placeholder="כיתוב קישור זכויות" value="${escHtml(d.legal?.footerLink || '')}" />
+          </div>
+          <input id="st-leg-title" class="edit-input" placeholder="כותרת חלון זכויות" value="${escHtml(d.legal?.modalTitle || '')}" />
+          <textarea id="st-leg-body" class="edit-input" rows="2" placeholder="תוכן זכויות יוצרים">${escHtml(d.legal?.body || '')}</textarea>
+        </div>`;
+      const sync = () => {
+        d.brandName = document.getElementById('st-brand').value;
+        d.pageTitle = document.getElementById('st-title').value;
+        d.searchPlaceholder = document.getElementById('st-ph').value;
+        d.brandLogo = document.getElementById('st-logo').value.trim();
+        d.announcement = { enabled: document.getElementById('st-ann-on').checked, text: document.getElementById('st-ann-txt').value, tone: document.getElementById('st-ann-tone').value };
+        d.legal = { footerText: document.getElementById('st-leg-ft').value, footerLink: document.getElementById('st-leg-lnk').value, modalTitle: document.getElementById('st-leg-title').value, body: document.getElementById('st-leg-body').value };
+        markDirty();
+      };
+      body.querySelectorAll('input, select, textarea').forEach(el => { el.oninput = sync; el.onchange = sync; });
+      document.getElementById('st-pick-logo').onclick = () => document.getElementById('cms-logo-upload').click();
+    }
+
+    else if (tab === 'nav') {
+      const v = d.visibility || {};
+      body.innerHTML = `
+        <div class="cms-sub-card">
+          <h4>🧭 לשוניות הניווט (5 לשוניות)</h4>
+          ${Object.keys(d.tabs).map(k => `
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label class="cms-toggle-row" style="padding:6px 10px;"><input type="checkbox" data-tv="${k}" ${d.tabs[k].visible !== false ? 'checked' : ''} /><span>הצג</span></label>
+              <input class="edit-input" style="flex:1;" data-tl="${k}" value="${escHtml(d.tabs[k].label)}" />
+            </div>`).join('')}
+        </div>
+        <div class="cms-sub-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h4>🏷️ פילטרים מהירים</h4>
+            <button type="button" id="st-add-qf" class="cms-dock-btn is-primary">➕ הוסף פילטר</button>
+          </div>
+          ${(d.quickFilters || []).map((f, i) => `
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input type="checkbox" data-qfv="${i}" ${f.visible !== false ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--accent);" />
+              <input class="edit-input" style="flex:1;min-width:120px;padding:7px 10px;" data-qfl="${i}" value="${escHtml(f.label)}" placeholder="כיתוב" />
+              <input class="edit-input" dir="ltr" style="flex:1;min-width:110px;padding:7px 10px;" data-qfk="${i}" value="${escHtml(f.val)}" placeholder="__qf__קטגוריה" />
+              <button type="button" class="cms-dock-btn is-danger" data-qfdel="${i}">🗑️</button>
+            </div>`).join('')}
+        </div>
+        <div class="cms-sub-card">
+          <h4>👁️ הצגה והסתרה של אזורים</h4>
+          <div class="cms-color-grid">
+            <label class="cms-toggle-row"><input type="checkbox" data-vis="showSearch" ${v.showSearch !== false ? 'checked' : ''} /><span>🔍 שורת חיפוש</span></label>
+            <label class="cms-toggle-row"><input type="checkbox" data-vis="showQuickFilters" ${v.showQuickFilters !== false ? 'checked' : ''} /><span>🏷️ פילטרים מהירים</span></label>
+            <label class="cms-toggle-row"><input type="checkbox" data-vis="showStatsBar" ${v.showStatsBar !== false ? 'checked' : ''} /><span>📊 סרגל סטטיסטיקות</span></label>
+            <label class="cms-toggle-row"><input type="checkbox" data-vis="showCalendar" ${v.showCalendar !== false ? 'checked' : ''} /><span>📅 לוח שנה במסלול</span></label>
+            <label class="cms-toggle-row"><input type="checkbox" data-vis="showThemeBtn" ${v.showThemeBtn !== false ? 'checked' : ''} /><span>🌙 כפתור צבעים</span></label>
+            <label class="cms-toggle-row"><input type="checkbox" data-vis="showUploadBtn" ${v.showUploadBtn !== false ? 'checked' : ''} /><span>⬆️ כפתור העלאה</span></label>
+            <label class="cms-toggle-row"><input type="checkbox" data-vis="showFooter" ${v.showFooter !== false ? 'checked' : ''} /><span>⚖️ שורת זכויות</span></label>
+          </div>
+          <button type="button" id="st-clear-ov" class="cms-dock-btn is-danger" style="align-self:flex-start;">↩️ אפס טקסטים שנערכו בלחיצה (${Object.keys(d.textOverrides || {}).length})</button>
+        </div>`;
+      const sync = () => {
+        Object.keys(d.tabs).forEach(k => {
+          d.tabs[k] = { visible: body.querySelector(`[data-tv="${k}"]`).checked, label: body.querySelector(`[data-tl="${k}"]`).value };
+        });
+        (d.quickFilters || []).forEach((f, i) => {
+          f.visible = body.querySelector(`[data-qfv="${i}"]`).checked;
+          f.label = body.querySelector(`[data-qfl="${i}"]`).value;
+          f.val = body.querySelector(`[data-qfk="${i}"]`).value.trim();
+        });
+        body.querySelectorAll('[data-vis]').forEach(cb => d.visibility[cb.dataset.vis] = cb.checked);
+        markDirty();
+      };
+      body.querySelectorAll('input').forEach(el => { el.oninput = sync; el.onchange = sync; });
+      body.querySelectorAll('[data-qfdel]').forEach(b => b.onclick = () => { d.quickFilters.splice(Number(b.dataset.qfdel), 1); markDirty(); renderStudioTab('nav'); });
+      document.getElementById('st-add-qf').onclick = () => { d.quickFilters.push({ val: '__qf__חדש', label: '⭐ פילטר חדש', visible: true }); markDirty(); renderStudioTab('nav'); };
+      document.getElementById('st-clear-ov').onclick = () => { d.textOverrides = {}; markDirty(); renderStudioTab('nav'); };
+    }
+
+    else if (tab === 'design') {
+      const th = d.theme || {}, ly = d.layout || {};
+      const cols = [
+        ['darkBg','רקע (כהה)'], ['darkCard','כרטיס (כהה)'], ['darkText','טקסט (כהה)'], ['darkAccent','הדגשה (כהה)'],
+        ['lightBg','רקע (בהיר)'], ['lightCard','כרטיס (בהיר)'], ['lightText','טקסט (בהיר)'], ['lightAccent','הדגשה (בהיר)']
+      ];
+      body.innerHTML = `
+        <div class="cms-sub-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><h4>🎨 צבעים, פריסה ו-CSS חי</h4><button type="button" id="st-reset-th" class="cms-dock-btn is-danger">↩️ אפס עיצוב</button></div>
+          <div class="cms-color-grid">
+            ${cols.map(([k, lbl]) => `<label class="cms-color-box"><span>${lbl}</span><input type="color" data-th="${k}" value="${escHtml(th[k] || '#22d3ee')}" /></label>`).join('')}
+          </div>
+          <div class="edit-row">
+            <div class="edit-group"><label class="edit-label">עיגול פינות: <b id="st-rad-v">${ly.radius || 12}px</b></label><input type="range" id="st-rad" min="4" max="24" value="${ly.radius || 12}" style="width:100%;" /></div>
+            <div class="edit-group"><label class="edit-label">גודל גופן: <b id="st-fnt-v">${ly.fontScale || 100}%</b></label><input type="range" id="st-fnt" min="85" max="120" value="${ly.fontScale || 100}" style="width:100%;" /></div>
+          </div>
+          <label class="edit-label">CSS מותאם אישית (תצוגה חיה)</label>
+          <textarea id="st-css" class="edit-input cms-code-area">${escHtml(th.customCss || '')}</textarea>
+        </div>`;
+      const sync = () => {
+        body.querySelectorAll('[data-th]').forEach(c => d.theme[c.dataset.th] = c.value);
+        d.layout = { radius: Number(document.getElementById('st-rad').value), fontScale: Number(document.getElementById('st-fnt').value) };
+        document.getElementById('st-rad-v').textContent = `${d.layout.radius}px`;
+        document.getElementById('st-fnt-v').textContent = `${d.layout.fontScale}%`;
+        d.theme.customCss = document.getElementById('st-css').value;
+        applyCmsTheme(d); markDirty();
+      };
+      body.querySelectorAll('input, textarea').forEach(el => el.oninput = sync);
+      document.getElementById('st-reset-th').onclick = () => {
+        d.theme = JSON.parse(JSON.stringify(DEFAULT_CMS.theme));
+        d.layout = JSON.parse(JSON.stringify(DEFAULT_CMS.layout));
+        applyCmsTheme(d); markDirty(); renderStudioTab('design');
+      };
+    }
+
+    else if (tab === 'firebase') {
+      const cc = d.customCode || { enabled: true, htmlTop: '', htmlBottom: '', js: '' };
+      const cfg = getActiveFbConfig();
+      const projId = cfg?.projectId || 'YOUR_PROJECT_ID';
+      const rulesText = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isAdmin() {\n      return request.auth != null && request.auth.token.email in ['meirhadad74@gmail.com', 'meirhadad75@gmail.com'];\n    }\n    match /tripMhGlobal/{docId} {\n      allow read: if true;\n      allow write: if isAdmin();\n    }\n    match /tripMhUsers/{uid} {\n      allow read, write: if request.auth != null && (request.auth.uid == uid || isAdmin());\n    }\n  }\n}`;
+      body.innerHTML = `
+        <div class="cms-sub-card">
+          <h4>⚡ קוד חי בענן (HTML / JS — חירום: <code>?safemode=1</code>)</h4>
+          <label class="cms-toggle-row"><input type="checkbox" id="st-cc-on" ${cc.enabled !== false ? 'checked' : ''} /><span>הפעל קוד HTML / JS מותאם</span></label>
+          <label class="edit-label">HTML בראש הדף</label><textarea id="st-cc-top" class="edit-input cms-code-area" style="min-height:65px;">${escHtml(cc.htmlTop || '')}</textarea>
+          <label class="edit-label">HTML בתחתית הדף</label><textarea id="st-cc-bot" class="edit-input cms-code-area" style="min-height:65px;">${escHtml(cc.htmlBottom || '')}</textarea>
+          <label class="edit-label">JavaScript חי (מקבל <code>api</code>)</label><textarea id="st-cc-js" class="edit-input cms-code-area" style="min-height:85px;">${escHtml(cc.js || '')}</textarea>
+        </div>
+        <div class="cms-sub-card">
+          <h4>🔥 חוקי אבטחה ל-Firebase (<code>firestore.rules</code>)</h4>
+          <textarea id="st-rules" class="edit-input cms-code-area" style="min-height:130px;">${escHtml(rulesText)}</textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="st-copy-rules" class="cms-dock-btn">📋 העתק Rules</button>
+            <a href="https://console.firebase.google.com/project/${encodeURIComponent(projId)}/firestore/rules" target="_blank" rel="noopener noreferrer" class="cms-dock-btn is-primary" style="text-decoration:none;">🔗 פתח Rules ב-Firebase Console ↗</a>
+          </div>
+        </div>`;
+      const sync = () => {
+        d.customCode = { enabled: document.getElementById('st-cc-on').checked, htmlTop: document.getElementById('st-cc-top').value, htmlBottom: document.getElementById('st-cc-bot').value, js: document.getElementById('st-cc-js').value };
+        markDirty();
+      };
+      ['st-cc-on', 'st-cc-top', 'st-cc-bot', 'st-cc-js'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.oninput = sync; el.onchange = sync; }
+      });
+      document.getElementById('st-copy-rules').onclick = () => window.fallbackCopy(document.getElementById('st-rules').value);
+    }
+
+    else if (tab === 'json') {
+      body.innerHTML = `
+        <div class="cms-sub-card">
+          <h4>🧬 עורך JSON מלא להגדרות האתר (CMS)</h4>
+          <textarea id="st-raw-json" class="edit-input cms-code-area" style="min-height:240px;">${escHtml(JSON.stringify(d, null, 2))}</textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="st-apply-json" class="cms-dock-btn is-primary">✅ החל JSON לטיוטה</button>
+            <button type="button" id="st-fmt-json" class="cms-dock-btn">✨ סדר פורמט</button>
+            ${cmsState.lastJsonRollback ? `<button type="button" id="st-roll-json" class="cms-dock-btn is-danger">↩️ שחזר קודם</button>` : ''}
+          </div>
+        </div>`;
+      document.getElementById('st-fmt-json').onclick = () => {
+        try { document.getElementById('st-raw-json').value = JSON.stringify(JSON.parse(document.getElementById('st-raw-json').value), null, 2); }
+        catch (e) { addToast(`שגיאת JSON: ${e.message}`, 'error'); }
+      };
+      document.getElementById('st-apply-json').onclick = () => {
+        try {
+          cmsState.lastJsonRollback = JSON.parse(JSON.stringify(cmsState.draft));
+          cmsState.draft = mergeCms(JSON.parse(document.getElementById('st-raw-json').value));
+          applyCmsTheme(cmsState.draft); markDirty(); addToast('✅ JSON הוחל לטיוטה — לחץ שמור ופרסם', 'success');
+        } catch (e) { addToast(`שגיאת JSON: ${e.message}`, 'error'); }
+      };
+      document.getElementById('st-roll-json')?.addEventListener('click', () => { cmsState.draft = cmsState.lastJsonRollback; cmsState.lastJsonRollback = null; renderStudioTab('json'); });
+    }
+  }
+
+  // חיווט אירועי כפתור האדמין העדין והתפריט הצף
+  const quickMenu = document.getElementById('cms-quick-menu');
+  document.getElementById('btn-cms-admin')?.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!isCmsAdmin()) {
+      updateAdminButtonUi();
+      document.getElementById('modal-admin').classList.remove('hidden');
+      return;
+    }
+    quickMenu.hidden = !quickMenu.hidden;
+  });
+  document.addEventListener('click', e => {
+    if (quickMenu && !quickMenu.hidden && !e.target.closest('#cms-quick-menu, #btn-cms-admin')) quickMenu.hidden = true;
+  });
+
+  // כפתורי תפריט צף
+  document.getElementById('btn-cms-toggle-live')?.addEventListener('click', async () => {
+    if (cmsState.liveEditMode) { await saveCmsConfig(cmsState.cms, '✅ שינויי העריכה החיה נשמרו!'); setLiveEditMode(false); }
+    else setLiveEditMode(true);
+  });
+  document.getElementById('btn-cms-open-studio')?.addEventListener('click', () => openCmsStudio('identity'));
+  document.getElementById('btn-cms-quick-nav')?.addEventListener('click', () => openCmsStudio('nav'));
+  document.getElementById('btn-cms-quick-design')?.addEventListener('click', () => openCmsStudio('design'));
+  document.getElementById('btn-cms-quick-firebase')?.addEventListener('click', () => openCmsStudio('firebase'));
+  document.getElementById('btn-cms-open-account')?.addEventListener('click', () => { quickMenu.hidden = true; updateAdminButtonUi(); document.getElementById('modal-admin').classList.remove('hidden'); });
+  document.getElementById('btn-cms-signout')?.addEventListener('click', async () => {
+    quickMenu.hidden = true;
+    setLiveEditMode(false);
+    cmsState.localAdmin = false;
+    localStorage.removeItem(LS_LOCAL_ADMIN);
+    if (cmsState.fb.auth && cmsState.fb.mod && cmsState.fb.user) {
+      await cmsState.fb.mod.authMod.signOut(cmsState.fb.auth);
+    }
+    updateAdminButtonUi();
+    addToast('יצאת ממצב אדמין', 'neutral');
+  });
+
+  // כפתורי מודאל כניסת אדמין
+  document.getElementById('btn-admin-close')?.addEventListener('click', () => document.getElementById('modal-admin').classList.add('hidden'));
+  document.getElementById('btn-admin-local-mode')?.addEventListener('click', () => {
+    cmsState.localAdmin = true;
+    localStorage.setItem(LS_LOCAL_ADMIN, '1');
+    document.getElementById('modal-admin').classList.add('hidden');
+    updateAdminButtonUi();
+    addToast('👑 מצב עריכת אדמין מקומי הופעל! לחץ על אייקון הכלים בכותרת.', 'success');
+  });
+  document.getElementById('btn-admin-google-login')?.addEventListener('click', async () => {
+    if (!cmsState.fb.auth || !cmsState.fb.mod) return addToast('הדבק קודם Firebase Config תקין', 'error');
+    const provider = new cmsState.fb.mod.authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await cmsState.fb.mod.authMod.signInWithPopup(cmsState.fb.auth, provider);
+      document.getElementById('modal-admin').classList.add('hidden');
+      addToast('✅ התחברת עם Google!', 'success');
+    } catch (err) {
+      if (err.code === 'auth/popup-blocked') {
+        await cmsState.fb.mod.authMod.signInWithRedirect(cmsState.fb.auth, provider);
+      } else if (err.code !== 'auth/popup-closed-by-user') {
+        addToast(`שגיאת התחברות: ${err.message}`, 'error');
+      }
+    }
+  });
+  document.getElementById('btn-admin-sync-now')?.addEventListener('click', () => pushTripDataToCloud(true));
+  document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
+    document.getElementById('modal-admin').classList.add('hidden');
+    document.getElementById('btn-cms-signout')?.click();
+  });
+  document.getElementById('btn-admin-save-fb')?.addEventListener('click', () => {
+    const raw = (document.getElementById('admin-fb-cfg-input')?.value || '').trim();
+    if (!raw) {
+      localStorage.removeItem(LS_FB_CFG);
+      addToast('הגדרות Firebase נוקו — טוען מחדש...', 'neutral');
+      setTimeout(() => location.reload(), 500);
+      return;
+    }
+    try {
+      const parsed = parseFbConfigText(raw);
+      localStorage.setItem(LS_FB_CFG, JSON.stringify(parsed));
+      addToast('✅ הגדרות Firebase נשמרו — מתחבר מחדש...', 'success');
+      setTimeout(() => location.reload(), 600);
+    } catch (err) { addToast(`שגיאה ב-Firebase Config: ${err.message}`, 'error'); }
+  });
+
+  // כפתורי זכויות יוצרים
+  document.getElementById('btn-open-legal')?.addEventListener('click', () => {
+    const lg = cmsState.cms.legal || {};
+    document.getElementById('legal-modal-title').textContent = lg.modalTitle || DEFAULT_CMS.legal.modalTitle;
+    document.getElementById('legal-modal-body').textContent = lg.body || DEFAULT_CMS.legal.body;
+    document.getElementById('modal-legal').classList.remove('hidden');
+  });
+  document.getElementById('btn-legal-accept')?.addEventListener('click', () => {
+    localStorage.setItem(LS_LEGAL_ACK, '1');
+    document.getElementById('modal-legal').classList.add('hidden');
+  });
+  document.getElementById('btn-legal-admin')?.addEventListener('click', () => {
+    document.getElementById('modal-legal').classList.add('hidden');
+    document.getElementById('modal-admin').classList.remove('hidden');
+  });
+
+  // כפתורי סטודיו וסרגל עריכה צף
+  document.querySelectorAll('#cms-studio-tabs [data-cms-tab]').forEach(b => b.onclick = () => renderStudioTab(b.dataset.cmsTab));
+  const closeStudio = () => {
+    if (cmsState.studioDirty && !confirm('לצאת ללא שמירת השינויים?')) return;
+    cmsState.studioDirty = false;
+    applyCmsTheme(cmsState.cms);
+    document.getElementById('cms-studio-modal').classList.add('hidden');
+  };
+  document.getElementById('btn-cms-studio-close')?.addEventListener('click', closeStudio);
+  document.getElementById('btn-cms-studio-discard')?.addEventListener('click', closeStudio);
+  document.getElementById('btn-cms-studio-save')?.addEventListener('click', async () => {
+    cmsState.studioDirty = false;
+    await saveCmsConfig(cmsState.draft, '✅ כל שינויי הסטודיו נשמרו ופורסמו!');
+    document.getElementById('cms-studio-modal').classList.add('hidden');
+    updateUI();
+  });
+
+  document.getElementById('cms-logo-upload')?.addEventListener('change', async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const url = await compressImg(f, 256);
+    if (cmsState.draft) { cmsState.draft.brandLogo = url; cmsState.studioDirty = true; renderStudioTab('identity'); }
+    e.target.value = '';
+  });
+
+  document.getElementById('btn-dock-click-text')?.addEventListener('click', e => {
+    cmsState.clickTextEnabled = !cmsState.clickTextEnabled;
+    document.body.classList.toggle('cms-text-edit-mode', cmsState.liveEditMode && cmsState.clickTextEnabled);
+    e.currentTarget.classList.toggle('is-active', cmsState.clickTextEnabled);
+  });
+  document.getElementById('btn-dock-studio')?.addEventListener('click', () => openCmsStudio('identity'));
+  document.getElementById('btn-dock-save-exit')?.addEventListener('click', async () => {
+    if (!document.getElementById('cms-live-drawer').hidden) await document.getElementById('btn-cms-live-save').onclick?.();
+    await saveCmsConfig(cmsState.cms, '✅ כל השינויים נשמרו ויצאת ממצב עריכה!');
+    setLiveEditMode(false);
+  });
+  document.getElementById('btn-dock-discard')?.addEventListener('click', async () => {
+    if (cmsState.liveSessionDirty && !confirm('לבטל את כל השינויים ולצאת ללא שמירה?')) return;
+    if (cmsState.liveSessionSnap) {
+      if (cmsState.liveSessionDirty) await saveCmsConfig(cmsState.liveSessionSnap, '');
+      else { cmsState.cms = mergeCms(cmsState.liveSessionSnap); window.tripCms = cmsState.cms; rebuildQuickFiltersFromCms(); updateUI(); }
+    }
+    setLiveEditMode(false); addToast('↩️ יצאת ללא שמירה — האתר חזר למצב הקודם', 'neutral');
+  });
+  document.getElementById('btn-cms-live-cancel')?.addEventListener('click', () => closeLiveDrawer(true));
+  document.getElementById('btn-cms-live-cancel-x')?.addEventListener('click', () => closeLiveDrawer(true));
+  document.getElementById('btn-cms-ctx-close')?.addEventListener('click', closeCtxMenu);
+  document.getElementById('cms-ctx-backdrop')?.addEventListener('click', e => { if (e.target.id === 'cms-ctx-backdrop') closeCtxMenu(); });
+
+  // מאזיני עריכה בלחיצה ישירה + לחיצה ארוכה / קליק ימני במצב עריכה
+  let holdTimer = null, sx = 0, sy = 0;
+  const ring = document.getElementById('cms-hold-ring');
+  const clearHold = () => { clearTimeout(holdTimer); holdTimer = null; if (ring) ring.hidden = true; };
+
+  document.addEventListener('pointerdown', e => {
+    if (!cmsState.liveEditMode || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest('#cms-studio-modal, #cms-live-drawer, #cms-ctx-backdrop, #cms-floating-dock, #cms-quick-menu, #modal-admin, #modal-edit')) return;
+    sx = e.clientX; sy = e.clientY;
+    const tgt = e.target;
+    if (ring) { ring.style.left = `${sx}px`; ring.style.top = `${sy}px`; ring.hidden = false; }
+    holdTimer = setTimeout(() => { clearHold(); navigator.vibrate?.(20); openCtxMenu(tgt, sx, sy); }, 450);
+  }, { passive: true });
+  document.addEventListener('pointermove', e => { if (holdTimer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) clearHold(); }, { passive: true });
+  document.addEventListener('pointerup', clearHold, { passive: true });
+  document.addEventListener('pointercancel', clearHold, { passive: true });
+  document.addEventListener('contextmenu', e => {
+    if (!cmsState.liveEditMode) return;
+    if (e.target.closest('#cms-studio-modal, #cms-live-drawer, #cms-ctx-backdrop, #cms-floating-dock, #cms-quick-menu, #modal-admin, #modal-edit')) return;
+    e.preventDefault(); clearHold(); openCtxMenu(e.target, e.clientX, e.clientY);
+  });
+  document.addEventListener('click', e => {
+    if (!cmsState.liveEditMode || !cmsState.clickTextEnabled) return;
+    if (e.target.closest('#cms-studio-modal, #cms-live-drawer, #cms-ctx-backdrop, #cms-floating-dock, #cms-quick-menu, #btn-cms-admin, .live-edit-pencil, #modal-admin, #modal-edit')) return;
+    const phEl = e.target.closest('[data-cms-ph-key]');
+    if (phEl) {
+      e.preventDefault(); e.stopPropagation();
+      openLiveDrawer({
+        el: phEl, title: 'עריכת טקסט שורת החיפוש',
+        fields: [{ label: 'טקסט רמז חדש', get: () => cmsState.cms.searchPlaceholder, set: v => { cmsState.cms.searchPlaceholder = v; delete cmsState.cms.textOverrides['ph:search-input']; } }]
+      });
+      return;
+    }
+    const qfBtn = e.target.closest('.qf-btn');
+    if (qfBtn) {
+      const idx = cmsState.cms.quickFilters.findIndex(f => f.val === qfBtn.dataset.val);
+      if (idx >= 0) {
+        e.preventDefault(); e.stopPropagation();
+        openLiveDrawer({
+          el: qfBtn, title: 'עריכת פילטר מהיר',
+          fields: [
+            { label: 'כיתוב הפילטר', get: () => cmsState.cms.quickFilters[idx].label, set: v => { cmsState.cms.quickFilters[idx].label = v; rebuildQuickFiltersFromCms(); updateUI(); } },
+            { label: 'הצג פילטר', type: 'checkbox', get: () => cmsState.cms.quickFilters[idx].visible !== false, set: v => { cmsState.cms.quickFilters[idx].visible = v; rebuildQuickFiltersFromCms(); updateUI(); } }
+          ]
+        });
+        return;
+      }
+    }
+    const txt = e.target.closest('[data-cms-text]');
+    if (txt) { e.preventDefault(); e.stopPropagation(); openDirectTextEditor(txt); }
+  }, true);
+
+  rebuildQuickFiltersFromCms();
+  updateUI();
+  updateAdminButtonUi();
+  initFirebaseForTripMh();
+}
 </script>
 </body>
 </html>
