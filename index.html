@@ -2220,10 +2220,13 @@ function detectFileType(fname, headers) {
 function genId() { return 'i' + Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
 function parseDateVal(d) {
   if (!d) return 0;
-  const m1 = d.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
-  if (m1) return new Date(`${m1[3]}-${m1[2].padStart(2,'0')}-${m1[1].padStart(2,'0')}`).getTime();
-  const m2 = d.match(/(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
-  if (m2) return new Date(`${m2[1]}-${m2[2].padStart(2,'0')}-${m2[3].padStart(2,'0')}`).getTime();
+  const s = String(d);
+  const m1 = s.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})/);
+  if (m1) return new Date(Number(m1[3]), Number(m1[2]) - 1, Number(m1[1])).getTime();
+  const m2 = s.match(/(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})/);
+  if (m2) return new Date(Number(m2[1]), Number(m2[2]) - 1, Number(m2[3])).getTime();
+  const m3 = s.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2})(?!\d)/);
+  if (m3) return new Date(2000 + Number(m3[3]), Number(m3[2]) - 1, Number(m3[1])).getTime();
   return 0;
 }
 function detectIcon(text) {
@@ -2507,6 +2510,8 @@ async function processFiles(files) {
                 id: genId(), type: 'task', _idx: ri,
                 title: taskTitle, description: desc || '', category: catCol || 'כללי'
             }, x => x.title === taskTitle);
+            const doneRaw = (obj['הושלם'] || obj['done'] || obj['completed'] || '').trim().toLowerCase();
+            if (/^(כן|הושלם|בוצע|true|yes|1|v|✓|✅)$/.test(doneRaw)) state.completedIds.add(res.id);
             if(res.isNew) stats.added++; else stats.updated++;
         }
      } else if (fileType === 'tips') {
@@ -2573,7 +2578,10 @@ const dest = isOpt ? state.data.options : state.data.itinerary;
           (sameDayMatches.length <= 1 || x.timeRange === timeStr)
         );
         
-        if (autoBooked) state.bookedIds.add(res.id);
+        const appDoneRaw = (obj['סטטוס ביצוע באפליקציה'] || '').trim();
+        const appBookRaw = (obj['סטטוס הזמנה באפליקציה'] || '').trim();
+        if (appDoneRaw === 'הושלם') state.completedIds.add(res.id);
+        if (autoBooked || /הוזמן|טופל/.test(appBookRaw)) state.bookedIds.add(res.id);
         if(res.isNew) stats.added++; else stats.updated++;
       }
     }
@@ -2727,26 +2735,30 @@ window.downloadICS = function() {
       ics += `DTSTAMP:${formatIcsDate(new Date())}\r\n`;
       ics += `DTSTART:${formatIcsDate(exactDate)}\r\n`;
       ics += `DTEND:${formatIcsDate(endDate)}\r\n`;
-      ics += `SUMMARY:🚨 שריון: ${item.placeName.replace(/,/g, '\\,')}\r\n`;
+      const icsEsc = s => String(s || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/;/g, '\\;')
+        .replace(/,/g, '\\,')
+        .replace(/\r?\n/g, '\\n');
+      const safeName = icsEsc(item.placeName);
+
+      ics += `SUMMARY:🚨 שריון: ${safeName}\r\n`;
+      let descRaw = `תזכורת אוטומטית ממערכת TripMH!\nהגיע הזמן לשריין עבור:\n📌 ${item.placeName}`;
+      if (item.booking) descRaw += `\n\n📝 פירוט ההזמנה:\n${item.booking}`;
+      if (item.link) descRaw += `\n\n🔗 קישור ישיר להזמנה:\n${item.link}`;
+      ics += `DESCRIPTION:${icsEsc(descRaw)}\r\n`;
+      if (item.address || item.area) ics += `LOCATION:${icsEsc(item.address || item.area)}\r\n`;
       
-      let desc = `תזכורת אוטומטית ממערכת TripMH!\\nהגיע הזמן לשריין עבור:\\n📌 ${item.placeName}\\n`;
-      if (item.booking) desc += `\\n📝 פירוט ההזמנה:\\n${item.booking.replace(/\n/g, '\\n')}`;
-      if (item.link) desc += `\\n\\n🔗 קישור ישיר להזמנה:\\n${item.link}`;
-      ics += `DESCRIPTION:${desc}\r\n`;
-      if (item.address || item.area) ics += `LOCATION:${(item.address || item.area).replace(/,/g, '\\,')}\r\n`;
-      
-      // תזכורת 1: התראה קופצת בדיוק 24 שעות לפני הפתיחה (הכנה)
       ics += "BEGIN:VALARM\r\n";
       ics += "TRIGGER:-PT24H\r\n";
       ics += "ACTION:DISPLAY\r\n";
-      ics += `DESCRIPTION:הכנה: מחר נפתחת ההזמנה ל: ${item.placeName.replace(/,/g, '\\,')}\r\n`;
+      ics += `DESCRIPTION:הכנה: מחר נפתחת ההזמנה ל: ${safeName}\r\n`;
       ics += "END:VALARM\r\n";
 
-      // תזכורת 2: התראה קופצת בדיוק בזמן פתיחת ההזמנה
       ics += "BEGIN:VALARM\r\n";
       ics += "TRIGGER:PT0M\r\n";
       ics += "ACTION:DISPLAY\r\n";
-      ics += `DESCRIPTION:עכשיו נפתחה ההזמנה ל: ${item.placeName.replace(/,/g, '\\,')}\r\n`;
+      ics += `DESCRIPTION:עכשיו נפתחה ההזמנה ל: ${safeName}\r\n`;
       ics += "END:VALARM\r\n";
 
       ics += "END:VEVENT\r\n";
@@ -2990,10 +3002,23 @@ window.onCalDrop = function(e, targetDateVal) {
       const dd = String(nd.getDate()).padStart(2, '0');
       const mm = String(nd.getMonth() + 1).padStart(2, '0');
       const yyyy = nd.getFullYear();
-      
-      item.dayLabel = `${dd}/${mm}/${yyyy}`;
-      item.rawDayStr = item.dayLabel;
-      item.rawDateStr = '';
+
+      // אם כבר קיים יום במסלול עם אותו תאריך — מאמץ את שם היום שלו כדי לא ליצור קבוצה כפולה
+      const existingSameDay = state.data.itinerary.find(x => {
+          if (x.id === item.id || !x.dateVal) return false;
+          const d = new Date(x.dateVal);
+          return d.getFullYear() === yyyy && d.getMonth() === nd.getMonth() && d.getDate() === nd.getDate();
+      });
+
+      if (existingSameDay) {
+          item.dayLabel = existingSameDay.dayLabel;
+          item.rawDayStr = existingSameDay.rawDayStr ?? existingSameDay.dayLabel;
+          item.rawDateStr = existingSameDay.rawDateStr ?? `${dd}/${mm}/${yyyy}`;
+      } else {
+          item.dayLabel = `${dd}/${mm}/${yyyy}`;
+          item.rawDayStr = item.dayLabel;
+          item.rawDateStr = `${dd}/${mm}/${yyyy}`;
+      }
       item.dateVal = targetDateVal;
       state.data.itinerary.sort((a,b) => (a.dateVal && b.dateVal && a.dateVal !== b.dateVal) ? a.dateVal - b.dateVal : a._idx - b._idx);
       
@@ -3336,7 +3361,7 @@ let riskBadge = '';
 
   const topActions = `
   <div class="card-top-actions">
-      ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="link-btn primary" onclick="event.stopPropagation()">${svgIcon('nav')} גוגל מפות</a>` : ''}
+      ${mapUrl ? `<a href="${safeHref(mapUrl)}" target="_blank" rel="noopener noreferrer" class="link-btn primary" onclick="event.stopPropagation()">${svgIcon('nav')} גוגל מפות</a>` : ''}
       ${topLinkBtn}
   </div>`;
 
@@ -3394,7 +3419,7 @@ let addressRow = '';
   <div class="timeline-dot"></div>
   <article class="card${done?' done':''}${expanded?' expanded':''}" data-id="${item.id}">
     ${bookingBar}
-    <div class="card-body" onclick="toggleExpand('${item.id}')" role="button" tabindex="0">
+    <div class="card-body" onclick="toggleExpand('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleExpand('${item.id}');}" role="button" tabindex="0">
       <button class="card-check" onclick="event.stopPropagation();toggleComplete('${item.id}')" style="${checkStyle}">
         ${done ? svgIcon('check') : ''}
       </button>
@@ -3550,13 +3575,17 @@ function renderPanel(items, groupKey, addLabel, addType, q) {
     checklist:  groups.size === 1 ? 'קטגוריה' : 'קטגוריות',
     dictionary: groups.size === 1 ? 'קטגוריה' : 'קטגוריות',
   };
+  const nextUndone = addType === 'itinerary' ? items.find(x => !state.completedIds.has(x.id)) : null;
   let html = `
 <div class="panel-toolbar">
   <span class="panel-toolbar-info">${groups.size} ${unitMap[addType] || 'קבוצות'}</span>
-  <button type="button" class="toggle-all-btn${anyOpen ? ' is-open' : ''}" onclick="window.toggleAllGroups(this)" aria-expanded="${anyOpen}" title="${anyOpen ? 'סגור את כל הקבוצות בלשונית זו' : 'פתח את כל הקבוצות בלשונית זו'}">
-    ${svgIcon('chevronsDown')}
-    <span class="toggle-all-lbl">${anyOpen ? 'סגור הכל' : 'פתח הכל'}</span>
-  </button>
+  <div style="display:flex;align-items:center;gap:6px;">
+    ${nextUndone ? `<button type="button" class="toggle-all-btn" onclick="window.scrollToItem('${nextUndone.id}')" title="קפוץ ישירות ליעד הבא שטרם הושלם">⏭️ ליעד הבא</button>` : ''}
+    <button type="button" class="toggle-all-btn${anyOpen ? ' is-open' : ''}" onclick="window.toggleAllGroups(this)" aria-expanded="${anyOpen}" title="${anyOpen ? 'סגור את כל הקבוצות בלשונית זו' : 'פתח את כל הקבוצות בלשונית זו'}">
+      ${svgIcon('chevronsDown')}
+      <span class="toggle-all-lbl">${anyOpen ? 'סגור הכל' : 'פתח הכל'}</span>
+    </button>
+  </div>
 </div>`;
   let colorIdx = 0;
   groups.forEach((arr, key) => {
@@ -3789,8 +3818,7 @@ const qfTermsMap = {
       if (q === '__booking__') return i.requiresBooking === true;
       if (q === '__done__') return state.completedIds.has(i.id);
       if (q === '__cost__') {
-          const costVal = (i.cost || '').replace(/[^0-9.]/g, '');
-          return costVal !== '' && parseFloat(costVal) > 0;
+          return extractNisCost(i.rawCostStr || i.cost) > 0 || (/[¥$€]/.test(i.cost || '') && /[1-9]/.test(i.cost || ''));
       }
       if (q === '__all__') return true;
       if (!q) return true;
@@ -4376,9 +4404,7 @@ updateUI();
               console.log('Share canceled', err);
           }
       } else {
-          navigator.clipboard.writeText(`${textToShare}\n${shareUrl}`).then(() => {
-              addToast('הקישור והטקסט הועתקו ללוח!', 'success');
-          });
+          window.fallbackCopy(`${textToShare}\n${shareUrl}`);
       }
   });
 
@@ -5037,12 +5063,20 @@ function initTripMhAdminAndCms() {
         addToast('הגדרות ה-CMS חורגות מ-1MB (הקטן לוגו ונסה שוב)', 'error');
         return;
       }
+      if (!navigator.onLine) {
+        cmsState.fb.dirtyCms = true;
+        setSyncUi('local', 'נשמר מקומית (ממתין לרשת)');
+        if (msg) addToast('💾 נשמר מקומית — יסתנכרן אוטומטית בחזרת האינטרנט', 'warning');
+        return;
+      }
       setSyncUi('saving', 'שומר לענן...');
       try {
         const { doc, setDoc } = cmsState.fb.mod.fsMod;
         await setDoc(doc(cmsState.fb.db, 'tripMhGlobal', 'cms'), JSON.parse(JSON.stringify(cmsState.cms)));
+        cmsState.fb.dirtyCms = false;
         setSyncUi('online', 'מסונכרן לענן ✓');
       } catch (err) {
+        cmsState.fb.dirtyCms = true;
         setSyncUi('error', 'שגיאת שמירה');
         addToast(`שגיאת שמירת CMS בענן (פרסם firestore.rules): ${err.message}`, 'error');
         return;
@@ -5106,6 +5140,8 @@ function initTripMhAdminAndCms() {
     document.querySelectorAll('.stat-lbl, .empty-title, .empty-sub, #site-footer-text, #btn-open-legal').forEach((el, i) => {
       if (el.dataset.cmsText || el.closest(skipInside)) return;
       const key = el.id ? `id:${el.id}`
+        : el.classList.contains('empty-title') ? 'empty:title'
+        : el.classList.contains('empty-sub') ? 'empty:sub'
         : (el.closest('.stat-item')?.dataset.val ? `stat:${el.closest('.stat-item').dataset.val}`
         : (el.dataset.cmsPreserveChildren === '1' ? 'stat:budget' : `el:${i}`));
       el.dataset.cmsText = key;
@@ -5171,13 +5207,19 @@ function initTripMhAdminAndCms() {
       if (at) at.textContent = cms.announcement?.text || '';
     }
 
-    document.querySelectorAll('#tab-bar .tab-btn').forEach(btn => {
+    const tabBtns = Array.from(document.querySelectorAll('#tab-bar .tab-btn'));
+    const visibleTabs = tabBtns.filter(b => cms.tabs?.[b.dataset.tab]?.visible !== false);
+    tabBtns.forEach(btn => {
       const cfg = cms.tabs?.[btn.dataset.tab];
       if (!cfg) return;
-      btn.style.display = cfg.visible === false ? 'none' : '';
+      const forceShow = visibleTabs.length === 0 && btn.dataset.tab === 'itinerary';
+      btn.style.display = (!forceShow && cfg.visible === false) ? 'none' : '';
       const lbl = btn.querySelector('.tab-lbl');
       if (lbl && cfg.label) lbl.textContent = cfg.label;
     });
+    if (visibleTabs.length > 0 && cms.tabs?.[state.activeTab]?.visible === false) {
+      setTab(visibleTabs[0].dataset.tab, true);
+    }
 
     const v = cms.visibility || {};
     document.querySelector('.search-wrap')?.classList.toggle('hidden', v.showSearch === false);
@@ -5770,7 +5812,15 @@ function initTripMhAdminAndCms() {
       document.getElementById('modal-admin').classList.remove('hidden');
       return;
     }
-    quickMenu.hidden = !quickMenu.hidden;
+    const willOpen = quickMenu.hidden;
+    quickMenu.hidden = !willOpen;
+    if (willOpen) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const menuW = quickMenu.offsetWidth || 275;
+      const leftPos = Math.max(12, Math.min(window.innerWidth - menuW - 12, rect.left));
+      quickMenu.style.top = `${Math.min(window.innerHeight - 160, rect.bottom + 8)}px`;
+      quickMenu.style.left = `${leftPos}px`;
+    }
   });
   document.addEventListener('click', e => {
     if (quickMenu && !quickMenu.hidden && !e.target.closest('#cms-quick-menu, #btn-cms-admin')) quickMenu.hidden = true;
@@ -5871,10 +5921,28 @@ function initTripMhAdminAndCms() {
   document.getElementById('btn-cms-studio-close')?.addEventListener('click', closeStudio);
   document.getElementById('btn-cms-studio-discard')?.addEventListener('click', closeStudio);
   document.getElementById('btn-cms-studio-save')?.addEventListener('click', async () => {
+    if (cmsState.studioTab === 'json') {
+      const area = document.getElementById('st-raw-json');
+      if (area) {
+        try {
+          cmsState.draft = mergeCms(JSON.parse(area.value));
+        } catch (err) {
+          addToast(`שגיאת JSON לפני שמירה: ${err.message}`, 'error');
+          return;
+        }
+      }
+    }
     cmsState.studioDirty = false;
     await saveCmsConfig(cmsState.draft, '✅ כל שינויי הסטודיו נשמרו ופורסמו!');
     document.getElementById('cms-studio-modal').classList.add('hidden');
     updateUI();
+  });
+
+  window.addEventListener('beforeunload', e => {
+    if (cmsState.studioDirty || cmsState.liveSessionDirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   });
 
   document.getElementById('cms-logo-upload')?.addEventListener('change', async e => {
