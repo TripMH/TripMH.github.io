@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
 import http from 'node:http';
+import {gunzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {chromium, devices} from 'playwright-core';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
@@ -47,7 +48,13 @@ await assertFails(getDoc(doc(admin,'tripMhUsers','rule-alice')));
 await assertFails(setDoc(doc(aws,'tripMhUsers','rule-alice'),{data:{itinerary:[]}}));
 await assertFails(getDoc(doc(guest,'tripMhGlobal','cms')));
 await assertSucceeds(getDoc(doc(admin,'tripMhGlobal','cms')));
-console.log('PASS Firestore: 22 assertions on UID ownership, role separation, revisions and legacy migration');
+const publicDoc=db=>doc(db,'tripMhPublicDesignV1','site');
+await assertFails(setDoc(publicDoc(guest),{revision:1,design:'{}',savedAt:serverTimestamp()}));
+await assertFails(setDoc(publicDoc(aws),{revision:1,design:'{}',savedAt:serverTimestamp()}));
+await assertFails(getDocs(collection(guest,'tripMhPublicDesignV1')));
+await assertSucceeds(getDoc(publicDoc(guest)));
+await assertFails(setDoc(doc(admin,'tripMhPublicDesignV1','other'),{revision:1,design:'{}',savedAt:serverTimestamp()}));
+console.log('PASS Firestore: 27 assertions on UID ownership, role separation, revisions and legacy migration');
 
 const signup=async (email)=>{
   const res=await fetch(`${authUrl}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password:'demo-test-1234',returnSecureToken:true})});
@@ -113,11 +120,17 @@ try {
     await p.goto(`${origin}/local/`);
     await checkText(p,'#panel-checklist',/פריט בדיקה 84/);
     await p.screenshot({path:`${artifact}/${name}-top.png`});
+    assert.ok(await p.locator('#fab-scroll-top').isHidden());
+    await p.evaluate(()=>window.scrollTo(0,350));
+    await p.locator('#scroll-dock-divider').waitFor();
+    assert.equal(await p.locator('#scroll-dock').evaluate(el=>getComputedStyle(el).flexDirection),'column');
+    await p.screenshot({path:`${artifact}/${name}-dock.png`});
     assert.ok(await p.evaluate(()=>document.scrollingElement.scrollWidth<=innerWidth));
     await p.locator('#fab-scroll-bottom').click();
     await p.waitForFunction(()=>document.scrollingElement.scrollHeight-innerHeight-scrollY<4);
     await p.screenshot({path:`${artifact}/${name}-bottom.png`});
     assert.ok(await p.locator('#site-footer').isInViewport?.()??await p.locator('#site-footer').evaluate(x=>x.getBoundingClientRect().bottom<=innerHeight+2 && x.getBoundingClientRect().top>=0));
+    assert.ok(await p.locator('#fab-scroll-bottom').isHidden());
     await p.locator('#fab-scroll-top').click();
     await p.waitForFunction(()=>scrollY<4);
     await offlineReady(p);
@@ -128,15 +141,48 @@ try {
     if(name==='mobile-390') {
       await p.locator('#file-csv').setInputFiles({name:'Checklist_demo.csv',mimeType:'text/csv',buffer:Buffer.from('משימה,תיאור,קטגוריה\nפריט CSV לבדיקה,נתוני דוגמה,ציוד לנסיעה')});
       await checkText(p,'#panel-checklist',/פריט CSV לבדיקה/);
+      await p.locator('#file-csv').setInputFiles([
+        {name:'Itinerary_demo.csv',mimeType:'text/csv',buffer:Buffer.from('יום,תאריך,שם המקום,שעה\nיום 1,12/05/2027,מסלול בדיקה,11:00')},
+        {name:'Options_demo.csv',mimeType:'text/csv',buffer:Buffer.from('יום,תאריך,שם המקום,שעה\nיום 1,12/05/2027,אופציה בדיקה,13:00')}
+      ]);
+      await p.locator('.tab-btn[data-tab="itinerary"]').click();
+      await checkText(p,'.cal-item',/מסלול בדיקה/);
+      assert.equal(await p.locator('.cal-item').count(),1);
+      await p.waitForFunction(()=>!document.querySelector("#toast-container .toast-msg"));
+      await p.screenshot({path:`${artifact}/mobile-calendar.png`});
+      await p.locator('.tab-btn[data-tab="options"]').click();
+      await checkText(p,'#panel-options',/אופציה בדיקה/);
+      assert.ok(await p.locator('#panel-options .cal-item').count()===0);
+      await openAccount(p);
+      assert.ok(await p.locator('#btn-admin-google-login').isDisabled());
+      assert.ok(await p.locator('#modal-admin textarea').count()===0);
+      await p.locator('#btn-admin-live-mode').click();
+      await p.locator('#search-input[data-live-editable]').click();
+      await p.locator('#cms-live-fields input').first().fill('חיפוש מיוחד');
+      await p.locator('#btn-cms-live-cancel').click();
+      assert.notEqual(await p.locator('#search-input').getAttribute('placeholder'),'חיפוש מיוחד');
+      await p.locator('.tab-btn[data-tab=options][data-live-editable]').click();
+      await p.locator('#cms-live-fields input').first().fill('רעיונות לדרך');
+      await p.locator('#btn-cms-live-save').click();
+      await checkText(p,'.tab-btn[data-tab=options]',/רעיונות לדרך/);
+      await p.locator('#btn-dock-save-exit').click();
     }
     await ctx.close();
     console.log(`PASS ${name}: top/bottom, footer, no horizontal overflow, offline reload and edit persistence`);
   }
   const [ac,a]=await addPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await a.goto(`${origin}/cloud/`);
-  await a.evaluate(data=>{for(const i of data.checklist) i.description += ' ציוד לבדיקה'.repeat(24);localStorage.setItem('tripmh_data_v50',JSON.stringify(data));},seed(70));
-  await a.reload(); await offlineReady(a);
+  await a.evaluate(data=>{localStorage.setItem('tripmh_cms_v1',JSON.stringify({brandName:'QA cloud design',brandLogo:'data:image/png;base64,iVBORw0KGgo=',customCode:{js:'ignored'},searchPlaceholder:'QA preserved preferences'}));for(const i of data.checklist) i.description += ' ציוד לבדיקה'.repeat(24);localStorage.setItem('tripmh_data_v50',JSON.stringify(data));},seed(70));
+  await offlineReady(a); await a.reload(); await offlineReady(a);
   assert.equal((await travelSnapshot(a)).data.checklist.length,70);
+  await openAccount(a);
+  await a.screenshot({path:`${artifact}/mobile-google.png`});
+  const popupReady=a.waitForEvent('popup',{timeout:8000});
+  await a.locator('#btn-admin-google-login').click();
+  const googlePopup=await popupReady;
+  await googlePopup.waitForURL(u=>u.hostname==='127.0.0.1'&&u.port==='19099',{timeout:8000});
+  await googlePopup.close();
+  await a.locator('#btn-admin-google-login:not(:disabled)').waitFor();
   await login(a,'alice@example.test');
   assert.equal((await travelSnapshot(a)).data.checklist.length,0);
   await openAccount(a);
@@ -149,6 +195,11 @@ try {
   const b1=await getDoc(doc(env.authenticatedContext(alice.localId).firestore(),'tripMhBackupsV1',alice.localId));
   assert.equal(b1.data().revision,1);
   assert.equal(b1.data().format,'gzip-base64-v1');
+  const packed=JSON.parse(gunzipSync(Buffer.from(b1.data().payload,'base64')).toString());
+  assert.equal(packed.cms.brandName,'QA cloud design');
+  assert.equal(packed.cms.searchPlaceholder,'QA preserved preferences');
+  assert.equal(packed.cms.brandLogo,'data:image/png;base64,iVBORw0KGgo=');
+  assert.equal(packed.cms.customCode,undefined);
   await a.screenshot({path:`${artifact}/mobile-cloud-saved.png`});
   await closeAccount(a);
   await ac.setOffline(true);
@@ -162,6 +213,7 @@ try {
   await a2.goto(`${origin}/cloud/`);await login(a2,'alice@example.test');
   await openAccount(a2);await a2.locator('#tripmh-restore').click();
   await checkText(a2,'#tripmh-backup-status',/שוחזר/);
+  await checkText(a2,'#app-logo .logo-title',/QA cloud design/);
   assert.ok((await travelSnapshot(a2)).data.checklist.some(i=>i.title==='Alice pending offline'));
   await a2.locator('#btn-admin-sync-now').click();await checkText(a2,'#tripmh-backup-status',/נשמר בענן/);
   await closeAccount(a2);await edit(a2,'Second device kept');
@@ -185,11 +237,12 @@ try {
   assert.equal((await travelSnapshot(a)).data.checklist.length,70);
   await login(a,'bob@example.test');assert.equal((await travelSnapshot(a)).data.checklist.length,0);
   assert.ok(!(await getDoc(doc(env.authenticatedContext(bob.localId).firestore(),'tripMhBackupsV1',bob.localId))).exists());
-  await openAccount(a);await a.locator('#tripmh-legacy').click();await checkText(a,'#tripmh-backup-status',/הגיבוי הישן הועתק/);
+  await openAccount(a);await a.locator('#tripmh-legacy-detail summary').click();await a.locator('#tripmh-legacy').click();await checkText(a,'#tripmh-backup-status',/הגיבוי הישן הועתק/);
   assert.equal((await travelSnapshot(a)).data.checklist[0].title,'Legacy owner checklist');
   await closeAccount(a);
   await a.locator('#btn-cms-admin').click();await a.locator('#btn-cms-quick-firebase').click();
   assert.equal(await a.locator('#st-site-target').isVisible(),false);
+  assert.equal(await a.locator('#st-public-publish').count(),0);
   await a.locator('#st-site-load').click();await checkText(a,'#st-site-status',/אין גרסת ענן/);
   await a.locator('#st-site-area').fill(JSON.stringify({brandName:'Bob private demo'}));
   await a.locator('#st-site-publish').click();await checkText(a,'#st-site-status',/גרסה 1/);
@@ -205,6 +258,32 @@ try {
   const rawSite=(await getDoc(doc(env.authenticatedContext(bob.localId).firestore(),'tripMhSitesV1',bob.localId))).data().design;
   assert.ok(!rawSite.includes('customCode') && !rawSite.includes('customCss'));
   assert.ok((await travelSnapshot(m)).data.checklist.length===0);
+  await m.locator('#btn-cms-studio-close').click();
+  await m.locator('#btn-cms-admin').click(); await m.locator('#btn-cms-toggle-live').click();
+  await m.locator('#app-logo[data-live-editable]').click();
+  await m.locator('#cms-live-fields input').first().fill('TripMH QA public design');
+  await m.locator('#btn-cms-live-save').click();
+  await m.locator('.qf-btn[data-live-editable]').first().click();
+  await m.locator('#cms-live-fields input').first().fill('פילטר באתר לדוגמה');
+  await m.locator('#btn-cms-live-save').click();
+  await m.locator('.qf-btn[data-live-editable]').first().waitFor();
+  assert.equal(await m.locator('.qf-btn[data-live-editable]').first().evaluate(el=>getComputedStyle(el).outlineStyle),'dashed');
+  await m.waitForFunction(()=>!document.querySelector('#toast-container .toast-msg'));
+  await m.screenshot({path:`${artifact}/desktop-live-edit.png`});
+  await m.locator('#btn-dock-save-exit').click();
+  assert.equal(await m.locator('[data-live-editable]').count(),0);
+  await m.locator('#btn-cms-admin').click();await m.locator('#btn-cms-quick-firebase').click();
+  await m.locator('#st-public-load').click();await checkText(m,'#st-public-status',/אין עיצוב/);
+  await m.locator('#st-public-use').click();
+  await m.locator('#st-public-publish').click();await checkText(m,'#st-public-status',/פורסם.*גרסה 1/);
+  const publicData=(await getDoc(publicDoc(guest))).data();
+  assert.equal(JSON.parse(publicData.design).brandName,'TripMH QA public design');
+  assert.equal(JSON.parse(publicData.design).customCode,undefined);
+  const [vc,v]=await addPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await v.goto(`${origin}/cloud/`);
+  await checkText(v,'#app-logo .logo-title',/TripMH QA public design/);
+  await openAccount(v); await v.screenshot({path:`${artifact}/mobile-google.png`});
+  await vc.close();
   const secondTab=await ac.newPage(); secondTab.on('pageerror',e=>bad.push(String(e)));
   await secondTab.goto(`${origin}/cloud/`);await checkText(secondTab,'#admin-auth-status',/bob@example/);
   await edit(a,'First tab saved');

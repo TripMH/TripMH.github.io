@@ -7,6 +7,8 @@ service cloud.firestore {
     function tripmhSiteAdmin() {
       return request.auth != null && request.auth.token.get('tripmhSiteAdmin', false) == true;
     }
+    // v54 includes supported site settings inside the existing revisioned payload.
+    // The UID owner remains the only reader/writer; design admins cannot access this document.
     function tripmhValidBackup() {
       let d = request.resource.data;
       return d.keys().hasAll(['revision', 'format', 'payload', 'savedAt']) &&
@@ -29,6 +31,12 @@ service cloud.firestore {
       allow get: if tripmhOwn(uid) || tripmhSiteAdmin();
       allow create: if (tripmhOwn(uid) || tripmhSiteAdmin()) && tripmhValidSite() && request.resource.data.revision == 1;
       allow update: if (tripmhOwn(uid) || tripmhSiteAdmin()) && tripmhValidSite() && request.resource.data.revision == resource.data.revision + 1;
+    }
+    // The only intentionally public document contains presentation settings, not trip data.
+    match /tripMhPublicDesignV1/site {
+      allow get: if true;
+      allow create: if tripmhSiteAdmin() && tripmhValidSite() && request.resource.data.revision == 1;
+      allow update: if tripmhSiteAdmin() && tripmhValidSite() && request.resource.data.revision == resource.data.revision + 1;
     }
     // Read-only migration. Remove any older overlapping grants; Firestore ORs matching allows.
     match /tripMhUsers/{uid} {
