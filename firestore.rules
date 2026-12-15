@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function tripmhOwn(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function tripmhSiteAdmin() {
+      return request.auth != null && request.auth.token.get('tripmhSiteAdmin', false) == true;
+    }
+    function tripmhValidBackup() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['revision', 'format', 'payload', 'savedAt']) &&
+        d.keys().hasOnly(['revision', 'format', 'payload', 'savedAt']) && d.revision is int &&
+        d.format in ['json-v1', 'gzip-base64-v1'] && d.payload is string &&
+        d.payload.size() > 0 && d.payload.size() <= 900000 && d.savedAt == request.time;
+    }
+    match /tripMhBackupsV1/{uid} {
+      allow get: if tripmhOwn(uid);
+      allow create: if tripmhOwn(uid) && tripmhValidBackup() && request.resource.data.revision == 1;
+      allow update: if tripmhOwn(uid) && tripmhValidBackup() && request.resource.data.revision == resource.data.revision + 1;
+    }
+    function tripmhValidSite() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['revision', 'design', 'savedAt']) &&
+        d.keys().hasOnly(['revision', 'design', 'savedAt']) && d.revision is int &&
+        d.design is string && d.design.size() > 0 && d.design.size() <= 200000 && d.savedAt == request.time;
+    }
+    match /tripMhSitesV1/{uid} {
+      allow get: if tripmhOwn(uid) || tripmhSiteAdmin();
+      allow create: if (tripmhOwn(uid) || tripmhSiteAdmin()) && tripmhValidSite() && request.resource.data.revision == 1;
+      allow update: if (tripmhOwn(uid) || tripmhSiteAdmin()) && tripmhValidSite() && request.resource.data.revision == resource.data.revision + 1;
+    }
+    // Read-only migration. Remove any older overlapping grants; Firestore ORs matching allows.
+    match /tripMhUsers/{uid} {
+      allow get: if tripmhOwn(uid);
+    }
+    match /tripMhGlobal/cms {
+      allow get: if tripmhSiteAdmin();
+    }
+  }
+}

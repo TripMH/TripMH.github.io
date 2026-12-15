@@ -1,68 +1,40 @@
-// TripMH Service Worker v52 — Offline Ready, Auth-Safe & Clean Ad-Shield
-const CACHE_NAME = 'tripmh-offline-v52';
-const CORE_ASSETS = ['./', './index.html', './manifest.json'];
-
-const AD_BLOCK_HOSTS = [
-  'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
-  'adservice.google.com', '2mdn.net', 'taboola.com', 'outbrain.com',
-  'criteo.com', 'adnxs.com', 'pubmatic.com', 'rubiconproject.com'
-];
-
-function isBlockedAdUrl(url) {
-  const host = url.hostname.toLowerCase();
-  return AD_BLOCK_HOSTS.some(h => host === h || host.endsWith('.' + h));
+/* TripMH offline app shell. Firebase APIs and authentication are never cached here. */
+const CACHE_NAME = 'tripmh-offline-v53';
+const CORE = ['index.html','manifest.json','cloud-config.js','tripmh-firebase-v1.js','icon-192x192.png','icon-512x512.png'];
+const scope = new URL(self.registration.scope);
+const urls = new Map(CORE.map(asset=>[new URL(asset,scope).pathname, new URL(asset,scope).href]));
+const home = new URL('index.html',scope).href;
+const config = new URL('cloud-config.js',scope).href;
+self.addEventListener('install',event=>{
+  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(CORE.map(asset=>new Request(new URL(asset,scope),{cache:'reload'})))));
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('tripmh-offline-')&&k!==CACHE_NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+async function networkFirst(cache,request,key) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),2500);
+  try {
+    const response=await fetch(request,{signal:controller.signal,cache:'no-cache'});
+    if (response.ok) return response;
+    if (response.status===404 && key===config) return new Response('window.TRIPMH_FIREBASE_CONFIG=null;',{headers:{'Content-Type':'text/javascript'}});
+    return (await cache.match(key)) || response;
+  } catch { return (await cache.match(key)) || Response.error(); }
+  finally { clearTimeout(timer); }
 }
-
-self.addEventListener('install', event => {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache =>
-      Promise.allSettled(
-        CORE_ASSETS.map(async url => {
-          const res = await fetch(new Request(url, { cache: 'no-cache' }));
-          if (res && res.ok) await cache.put(url, res.clone());
-        })
-      )
-    )
-  );
-});
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-
-  if (isBlockedAdUrl(url)) {
-    event.respondWith(new Response(null, { status: 204, statusText: 'Blocked by AdShield' }));
-    return;
-  }
-
-  // מתעלם מבקשות חיצוניות ומנתיבי אימות Firebase כדי לא לשבש התחברות/מפות/הקראה
-  if (url.origin !== self.location.origin || url.pathname.includes('/__/')) return;
-
-  event.respondWith(
-    caches.open(CACHE_NAME).then(async cache => {
-      const cachedResponse = await cache.match(event.request);
-      const fetchPromise = fetch(event.request).then(networkResponse => {
-        if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
-          cache.put(event.request, networkResponse.clone());
-        }
-        return networkResponse;
-      }).catch(async () => {
-        if (event.request.mode === 'navigate') {
-          return (await cache.match('./index.html')) || (await cache.match('./'));
-        }
-        return cachedResponse || Response.error();
-      });
-
-      return cachedResponse || fetchPromise;
-    })
-  );
+self.addEventListener('fetch',event=>{
+  if (event.request.method!=='GET') return;
+  const url=new URL(event.request.url);
+  if (url.origin!==scope.origin) return;
+  const navigation=event.request.mode==='navigate' && [scope.pathname,new URL(home).pathname].includes(url.pathname);
+  const key=navigation ? home : urls.get(url.pathname);
+  if (!key) return;
+  event.respondWith(caches.open(CACHE_NAME).then(async cache=>{
+    if (navigation || key===config) {
+      const response = await networkFirst(cache,event.request,key);
+      if (response.ok) { try { await cache.put(key,response.clone()); } catch {} }
+      return response;
+    }
+    return (await cache.match(key)) || fetch(event.request);
+  }));
 });

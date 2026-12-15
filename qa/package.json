@@ -1,0 +1,5 @@
+{
+  "name":"tripmh-qa", "private":true, "type":"module",
+  "scripts":{"test":"firebase emulators:exec --only auth,firestore --project demo-tripmh --config ../firebase.json 'node test-tripmh.mjs'"},
+  "devDependencies":{"firebase":"11.10.0","firebase-tools":"13.35.1","@firebase/rules-unit-testing":"4.0.1","playwright-core":"1.56.1","esbuild":"0.25.5"}
+}

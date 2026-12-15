@@ -9,6 +9,7 @@
 <meta name="author" content="מאיר חדד (Meir Hadad)" />
 <meta name="copyright" content="© כל הזכויות שמורות למאיר חדד (Meir Hadad)." />
 <link rel="manifest" href="manifest.json">
+<script src="cloud-config.js"></script>
 <style>
 /* =========================================================
    RESET & BASE
@@ -45,7 +46,8 @@ html, body {
   min-height:100vh;
   overflow-x:clip; 
   direction:rtl;
-  scroll-behavior: smooth;
+  scroll-behavior:auto;
+  min-height:100dvh;
 }
 
 ::-webkit-scrollbar{width:4px;height:4px}
@@ -122,6 +124,8 @@ html.light mark{background:rgba(217,119,6,.22)}
   background:var(--bg);
   position:relative;
   overflow-x:clip;
+  min-height:100dvh;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
 }
 
 /* =========================================================
@@ -139,12 +143,12 @@ html.light mark{background:rgba(217,119,6,.22)}
 }
 
 .header-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;gap:8px;}
-.logo{display:flex;align-items:center;gap:8px;flex-shrink:0;cursor:pointer;transition:opacity 0.2s;}
+.logo{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;flex:0 1 auto;cursor:pointer;transition:opacity 0.2s;}
 .logo:hover{opacity:0.8;}
 .logo-icon{width:32px;height:32px;border-radius:var(--r-sm);background:var(--accent-glow);
   display:flex;align-items:center;justify-content:center;border:1px solid var(--accent-border);flex-shrink:0}
 .logo-icon svg{width:16px;height:16px;color:var(--accent)}
-.logo-title{font-size:16px;font-weight:700;color:var(--text);line-height:1.1}
+.logo-title{font-size:16px;font-weight:700;color:var(--text);line-height:1.1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .header-actions{display:flex;align-items:center;gap:4px;flex-shrink:0;flex-wrap:nowrap;}
 
 .pill-counter{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;
@@ -255,7 +259,14 @@ html.light mark{background:rgba(217,119,6,.22)}
   pointer-events: auto;
   transform: translateY(0) scale(1);
 }
+.fab-scroll-top[aria-hidden="true"]{visibility:hidden;}
 .fab-scroll-top svg { width: 22px; height: 22px; }
+#tripmh-account-actions:not([hidden]){display:grid}
+#tripmh-account-actions [hidden]{display:none}
+#fab-scroll-bottom{bottom:max(76px,calc(env(safe-area-inset-bottom) + 76px));}
+#fab-scroll-bottom svg{transform:rotate(180deg);}
+@media(prefers-reduced-motion:reduce){.fab-scroll-top{transition:none}}
+@media(max-width:360px){.header-top{flex-wrap:wrap}.header-actions{flex-wrap:wrap;min-width:0}.header-top .logo{min-width:0}}
 .fab-scroll-top:active { transform: scale(0.9); }
 
 /* =========================================================
@@ -1134,7 +1145,7 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
             <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
           </svg>
         </button>
-        <button class="icon-btn cms-subtle-btn" id="btn-cms-admin" title="ניהול ועריכת האתר (אדמין)" aria-label="ניהול ועריכת האתר">
+        <button class="icon-btn cms-subtle-btn" id="btn-cms-admin" title="חשבון, גיבוי ועריכת האתר" aria-label="חשבון, גיבוי ועריכת האתר">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
           </svg>
@@ -1249,11 +1260,11 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
       <button type="button" id="btn-cms-open-studio" class="cms-ctx-btn">🎛️ סטודיו עריכת הכל</button>
       <div class="cms-ctx-sep"></div>
       <button type="button" id="btn-cms-quick-nav" class="cms-ctx-btn">🧭 לשוניות, פילטרים ותצוגה</button>
-      <button type="button" id="btn-cms-quick-design" class="cms-ctx-btn">🎨 צבעים, פריסה ו-CSS חי</button>
-      <button type="button" id="btn-cms-quick-firebase" class="cms-ctx-btn">🔥 Firebase, ענן וקוד חי</button>
+      <button type="button" id="btn-cms-quick-design" class="cms-ctx-btn">🎨 צבעים ופריסה</button>
+      <button type="button" id="btn-cms-quick-firebase" class="cms-ctx-btn">☁️ עיצוב באתר ובענן</button>
       <div class="cms-ctx-sep"></div>
-      <button type="button" id="btn-cms-open-account" class="cms-ctx-btn">☁️ חשבון אדמין וסנכרון</button>
-      <button type="button" id="btn-cms-signout" class="cms-ctx-btn is-danger">🚪 יציאה ממצב אדמין</button>
+      <button type="button" id="btn-cms-open-account" class="cms-ctx-btn">☁️ חשבון וגיבוי</button>
+      <button type="button" id="btn-cms-signout" class="cms-ctx-btn is-danger">🚪 יציאה מהחשבון</button>
     </div>
   </div>
 
@@ -1279,6 +1290,9 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
 </div>
 
 <button id="fab-scroll-top" class="fab-scroll-top" aria-label="גלול למעלה">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+<button id="fab-scroll-bottom" class="fab-scroll-top" aria-label="גלול למטה">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
@@ -1471,15 +1485,24 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
 <div class="modal-overlay hidden" id="modal-admin">
   <div class="modal-box" style="max-width:440px;">
     <div class="modal-drag-handle"></div>
-    <div class="modal-title">👑 כניסת אדמין ועריכת האתר</div>
+    <div class="modal-title">חשבון, גיבוי ועריכת האתר</div>
     <p id="admin-auth-status" class="modal-subtitle" style="text-align:right;margin-bottom:14px;">
-      עריכת האתר, העיצוב והגדרות המערכת זמינים לחשבון האדמין בלבד.
+      אפשר לעבוד במכשיר, או להתחבר לחשבון ולגבות את הטיול.
     </p>
     <div style="display:flex;flex-direction:column;gap:8px;">
-      <button type="button" id="btn-admin-google-login" class="link-btn primary" style="justify-content:center;">🔐 התחבר עם Google (חשבון אדמין)</button>
-      <button type="button" id="btn-admin-sync-now" class="link-btn" style="justify-content:center;display:none;">☁️ סנכרן מסלול והגדרות לענן עכשיו</button>
-      <button type="button" id="btn-admin-local-mode" class="link-btn" style="justify-content:center;border-style:dashed;">🛠️ מצב עריכה מקומי (ללא חיבור Firebase)</button>
-      <button type="button" id="btn-admin-logout" class="link-btn" style="justify-content:center;color:var(--danger);display:none;">🚪 התנתק מחשבון האדמין</button>
+      <button type="button" id="btn-admin-google-login" class="link-btn primary" style="justify-content:center;">🔐 התחבר עם Google</button>
+      <button type="button" id="btn-admin-sync-now" class="link-btn" style="justify-content:center;display:none;">☁️ הפעל גיבוי / גבה עכשיו</button>
+      <button type="button" id="btn-admin-local-mode" class="link-btn" style="justify-content:center;border-style:dashed;">✏️ עריכת האתר שלי</button>
+      <button type="button" id="btn-admin-logout" class="link-btn" style="justify-content:center;color:var(--danger);display:none;">🚪 התנתק וחזור למצב מקומי</button>
+    </div>
+    <div id="tripmh-account-actions" style="gap:8px;margin:12px 0;" hidden>
+      <p id="tripmh-backup-status" role="status" aria-live="polite" style="font-size:13px;"></p>
+      <button type="button" class="link-btn" id="tripmh-claim">העתק את הטיול מהמכשיר לחשבון הזה</button>
+      <button type="button" class="link-btn" id="tripmh-restore">שחזר גיבוי בענן</button>
+      <button type="button" class="link-btn" id="tripmh-legacy">ייבא גיבוי מהגרסה הישנה</button>
+      <button type="button" class="link-btn" id="tripmh-recovery" hidden>הורד את העותק שלפני ההחלפה</button>
+      <button type="button" class="link-btn" id="tripmh-resolve" hidden>החלף את הגיבוי בענן בעותק מהמכשיר</button>
+      <button type="button" class="link-btn" id="tripmh-pause">השהה גיבוי אוטומטי</button>
     </div>
     <details style="margin-top:16px;padding:10px 12px;border-radius:var(--r-sm);background:var(--bg-elevated);border:1px solid var(--border);">
       <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--accent);">⚙️ הגדרות חיבור Firebase (להתחברות Google וסנכרון ענן)</summary>
@@ -1487,7 +1510,7 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
         <label class="edit-label" for="admin-fb-cfg-input">הדבק Firebase Config (JSON או אובייקט מ-Firebase Console)</label>
         <textarea id="admin-fb-cfg-input" class="edit-input cms-code-area" style="min-height:95px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
       </div>
-      <button type="button" id="btn-admin-save-fb" class="cms-dock-btn is-primary" style="width:100%;">💾 שמור חיבור Firebase והתחבר</button>
+      <button type="button" id="btn-admin-save-fb" class="cms-dock-btn is-primary" style="width:100%;">💾 שמור הגדרות והפעל מחדש</button>
     </details>
     <div class="btn-row">
       <button class="btn-cancel" id="btn-admin-close">סגור</button>
@@ -1522,8 +1545,8 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
     <div class="cms-studio-tabs" id="cms-studio-tabs">
       <button type="button" class="cms-studio-tab active" data-cms-tab="identity">🏷️ זהות, לוגו והודעה</button>
       <button type="button" class="cms-studio-tab" data-cms-tab="nav">🧭 לשוניות, פילטרים ותצוגה</button>
-      <button type="button" class="cms-studio-tab" data-cms-tab="design">🎨 צבעים, פריסה ו-CSS חי</button>
-      <button type="button" class="cms-studio-tab" data-cms-tab="firebase">🔥 Firebase, ענן וקוד חי</button>
+      <button type="button" class="cms-studio-tab" data-cms-tab="design">🎨 צבעים ופריסה</button>
+      <button type="button" class="cms-studio-tab" data-cms-tab="firebase">☁️ עיצוב באתר ובענן</button>
       <button type="button" class="cms-studio-tab" data-cms-tab="json">🧬 JSON מלא</button>
     </div>
     <div id="cms-studio-body" style="max-height:56dvh;overflow-y:auto;padding-left:4px;"></div>
@@ -1617,24 +1640,81 @@ let state = {
 /* =========================================================
    LOCAL STORAGE & HISTORY (UNDO)
 ========================================================= */
-function lsGet(key, fb) {
-  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch { return fb; }
+function readLocal(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function writeLocal(key, raw) { try { localStorage.setItem(key, raw); return true; } catch { return false; } }
+function lsGet(key, fb) { try { return JSON.parse(readLocal(key)) ?? fb; } catch { return fb; } }
+function lsSet(key, value) { return writeLocal(key, JSON.stringify(value)); }
+const tripSections = ['itinerary','options','tips','checklist','dictionary'];
+const tabNames = ['itinerary','options','checklist','tips','dictionary'];
+let activeAccount = null;
+function tripSnapshot() {
+  return { data:state.data, completedIds:[...state.completedIds], bookedIds:[...state.bookedIds],
+    budgetToggles:state.budgetToggles, prepaidExpenses:state.prepaidExpenses, isDark:state.isDark };
 }
-function lsSet(key, v) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch {}
+function normalizeTrip(raw) {
+  if (!raw || typeof raw.data !== 'object' || !raw.data || !tripSections.some(k => Array.isArray(raw.data[k]))) throw new Error('מבנה גיבוי לא תקין');
+  const ids = list => Array.isArray(list) ? list.filter(i => typeof i === 'string' || Number.isFinite(i)) : [];
+  return {data:Object.fromEntries(tripSections.map(k => [k,(Array.isArray(raw.data[k]) ? raw.data[k] : []).filter(i => i && typeof i === 'object' && !Array.isArray(i))])),
+    completedIds:ids(raw.completedIds), bookedIds:ids(raw.bookedIds), prepaidExpenses:Number(raw.prepaidExpenses)||0,
+    budgetToggles:raw.budgetToggles && typeof raw.budgetToggles === 'object' && !Array.isArray(raw.budgetToggles) ? raw.budgetToggles : {}, isDark:raw.isDark !== false};
+}
+function readGuestTrip() { const stored = lsGet(LS_DATA,{}); return normalizeTrip({data:{itinerary:[],...stored},completedIds:lsGet(LS_COMPLETED,[]), bookedIds:lsGet(LS_BOOKED,[]),
+  budgetToggles:lsGet(LS_BUDGET,{}), prepaidExpenses:lsGet(LS_PREPAID,0), isDark:lsGet(LS_DARK,true)}); }
+function accountTripKey(ctx) { return `tripmh_account_trip_v1:${ctx.scope}`; }
+function storeAccountTrip(ctx, next) {
+  const key=accountTripKey(ctx);
+  if (readLocal(key)!==ctx.disk) { ctx.localConflict=true; return false; }
+  const raw=JSON.stringify(next);
+  if (!writeLocal(key,raw)) return false;
+  ctx.disk=raw;
+  return true;
+}
+function accountScrollKey() { return activeAccount ? `tripmh_account_scroll_v1:${activeAccount.scope}` : LS_SCROLL; }
+let storageWarningAt = 0;
+function warnTripStorage() {
+  if (Date.now()-storageWarningAt < 15000) return;
+  storageWarningAt = Date.now();
+  addToast('לא ניתן לשמור במכשיר. הורד גיבוי JSON לפני יציאה או רענון.', 'error');
 }
 function persistState() {
-  lsSet(LS_DATA,      state.data);
-  lsSet(LS_COMPLETED, [...state.completedIds]);
-  lsSet(LS_BOOKED,    [...state.bookedIds]);
-  lsSet(LS_EXPANDED,  [...state.expandedIds]);
-  lsSet(LS_BUDGET,    state.budgetToggles);
-  lsSet(LS_TAB,       state.activeTab);
-  lsSet(LS_PREPAID,   state.prepaidExpenses);
-  lsSet(LS_GROUPS,    window.openGroups ? [...window.openGroups] : []);
-  localStorage.setItem(LS_DARK, String(state.isDark));
-  if (typeof window.scheduleTripCloudSync === 'function') window.scheduleTripCloudSync();
+  const trip = tripSnapshot();
+  const view = {tab:state.activeTab, expanded:[...state.expandedIds], groups:[...(window.openGroups||[])]};
+  if (activeAccount) {
+    const ctx = activeAccount;
+    const previous = ctx.local.tripText;
+    const tripText = JSON.stringify(trip);
+    const next = {...ctx.local,tripText,view,dirty:ctx.local.dirty || previous !== tripText};
+    const written = storeAccountTrip(ctx,next);
+    ctx.local = next;
+    if (!written) warnTripStorage();
+    if (previous !== tripText && window.scheduleTripCloudSync) window.scheduleTripCloudSync();
+  } else {
+    const vals = [[LS_DATA,trip.data],[LS_COMPLETED,trip.completedIds],[LS_BOOKED,trip.bookedIds],[LS_EXPANDED,view.expanded],
+      [LS_BUDGET,trip.budgetToggles],[LS_TAB,view.tab],[LS_PREPAID,trip.prepaidExpenses],[LS_GROUPS,view.groups],[LS_DARK,trip.isDark]];
+    if (!vals.map(([key,value]) => lsSet(key,value)).every(Boolean)) warnTripStorage();
+  }
 }
+function applyTripWorkspace(trip, view = {}, reset = true) {
+  const safe = normalizeTrip(trip);
+  Object.assign(state,{data:safe.data, completedIds:new Set(safe.completedIds), bookedIds:new Set(safe.bookedIds),
+    expandedIds:new Set(view.expanded || []), budgetToggles:safe.budgetToggles, prepaidExpenses:safe.prepaidExpenses,
+    activeTab:tabNames.includes(view.tab) ? view.tab : 'itinerary', searchQuery:'', editItem:null, editIsNew:false});
+  window.openGroups = new Set(view.groups || []);
+  applyTheme(safe.isDark);
+  if (reset) {
+    historyStack = []; updateUndoBtn(); lastTabClickTime=0;
+    document.getElementById('search-input').value='';
+    document.getElementById('search-clear').classList.remove('visible');
+    document.querySelectorAll('.qf-btn.active,.stat-item.active').forEach(e=>e.classList.remove('active'));
+    document.querySelector('.stat-item[data-val="__all__"]')?.classList.add('active');
+    document.querySelectorAll('.modal-overlay:not(#modal-admin)').forEach(e=>e.classList.add('hidden'));
+    closeMobilePreview();
+    window.scrollTo({top:Number(readLocal(accountScrollKey())||0),behavior:'auto'});
+  }
+  updateUI();
+  setTab(state.activeTab,true,false);
+}
+function guestView() { return {tab:lsGet(LS_TAB,'itinerary'),expanded:lsGet(LS_EXPANDED,[]),groups:lsGet(LS_GROUPS,[])}; }
 function updateUndoBtn() {
   const btn = document.getElementById('btn-undo');
   if (btn) btn.style.display = historyStack.length > 0 ? 'flex' : 'none';
@@ -1686,7 +1766,7 @@ function addToast(msg, type = 'neutral', undoCallback = null) {
   
   toast.innerHTML = `
     <div class="toast-content">
-      <span>${msg}</span>
+      <span>${escHtml(msg)}</span>
       ${undoCallback ? `<button class="undo-btn">בטל</button>` : ''}
     </div>
     ${undoCallback ? `<div class="undo-progress"></div>` : ''}
@@ -2376,11 +2456,13 @@ function mergeItem(arr, newItem, matchFn) {
 
 async function processFiles(files) {
   saveToHistory();
+  const scopeAtStart = activeAccount;
   const stats = { added: 0, updated: 0 };
-  let importedCompleted, importedBooked, importedPrepaid, importedToggles;
+  let importedCompleted, importedBooked, importedPrepaid, importedToggles, importedDark;
 
   for (const f of Array.from(files)) {
     const text = await readFileText(f);
+    if (activeAccount !== scopeAtStart) throw new Error("החשבון השתנה. בחר שוב את הקובץ.");
 
     if (f.name.endsWith('.json') || text.trim().startsWith('{')) {
       try {
@@ -2395,8 +2477,9 @@ async function processFiles(files) {
           if (p.bookedIds) importedBooked = p.bookedIds;
           if (p.prepaidExpenses !== undefined) importedPrepaid = p.prepaidExpenses;
           if (p.budgetToggles) importedToggles = p.budgetToggles;
+          if (typeof p.isDark === "boolean") importedDark = p.isDark;
           if (p.cms && typeof p.cms === 'object' && typeof window.saveTripCmsConfig === 'function') {
-            window.saveTripCmsConfig(p.cms, '');
+            window.importTripCmsConfig?.(p.cms);
           }
           
           stats.added += (p.data.itinerary?.length || 0) + (p.data.options?.length || 0) + (p.data.tips?.length || 0) + (p.data.checklist?.length || 0) + (p.data.dictionary?.length || 0);
@@ -2594,6 +2677,7 @@ const dest = isOpt ? state.data.options : state.data.itinerary;
   if (importedBooked) state.bookedIds = new Set(importedBooked);
   if (importedPrepaid !== undefined) state.prepaidExpenses = importedPrepaid;
   if (importedToggles) state.budgetToggles = importedToggles;
+  if (importedDark !== undefined) applyTheme(importedDark);
 
   return stats;
 }
@@ -2871,7 +2955,7 @@ function buildItiExport(dataArr, name) {
 }
 
 function exportJSON(data, completedIds, bookedIds) {
-  const payload = { version: 10, exportedAt: new Date().toISOString(), data, completedIds: [...completedIds], bookedIds: [...bookedIds], prepaidExpenses: state.prepaidExpenses, budgetToggles: state.budgetToggles, cms: window.tripCms || null };
+  const payload = { version: 11, isDark: state.isDark, exportedAt: new Date().toISOString(), data, completedIds: [...completedIds], bookedIds: [...bookedIds], prepaidExpenses: state.prepaidExpenses, budgetToggles: state.budgetToggles, cms: window.tripCms || null };
   downloadBlob(JSON.stringify(payload, null, 2), 'tripmh_backup.json', 'application/json');
 }
 
@@ -3948,7 +4032,7 @@ document.getElementById('count-itinerary').textContent = fi.length;
    TAB SWITCHING
 ========================================================= */
 let lastTabClickTime = 0;
-function setTab(tab, forceScroll = false) {
+function setTab(tab, forceScroll = false, shouldPersist = true) {
   const now = Date.now();
   
   if (state.activeTab === tab && !forceScroll) {
@@ -3978,7 +4062,7 @@ function setTab(tab, forceScroll = false) {
     const p = document.getElementById('panel-'+t);
     if (p) p.style.display = t === tab ? 'block' : 'none';
   });
-  persistState();
+  if (shouldPersist) persistState();
   
   if (!forceScroll) {
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -4226,34 +4310,7 @@ function applyTheme(dark) {
 ========================================================= */
 document.addEventListener('DOMContentLoaded', () => {
 
-  const dark = (() => {
-    const v = localStorage.getItem(LS_DARK);
-    return v !== null ? v === 'true' : true;
-  })();
-  applyTheme(dark);
-
-  const saved = lsGet(LS_DATA, null);
-  if (saved) {
-    state.data = {
-      itinerary:  saved.itinerary || [],
-      options:    saved.options   || [],
-      tips:       saved.tips      || [],
-      checklist:  saved.checklist || [],
-      dictionary: saved.dictionary|| [],
-    };
-    state.completedIds = new Set(lsGet(LS_COMPLETED, []));
-    state.bookedIds    = new Set(lsGet(LS_BOOKED, []));
-state.expandedIds  = new Set(lsGet(LS_EXPANDED,  []));
-    window.openGroups  = new Set(lsGet(LS_GROUPS, []));
-    state.budgetToggles = lsGet(LS_BUDGET, {});
-    state.prepaidExpenses = lsGet(LS_PREPAID, 0); 
-    
-    if(lsGet(LS_TAB, 'itinerary') === 'map' || lsGet(LS_TAB, 'itinerary') === 'calendar') {
-        state.activeTab = 'itinerary';
-    } else {
-        state.activeTab    = lsGet(LS_TAB, 'itinerary');
-    }
-  }
+  applyTripWorkspace(readGuestTrip(), guestView(), false);
 
   // הפעלה ראשונית של הממשק והחלת מצב פעיל ברירת מחדל ("אטרקציות" - כל הפריטים) אם אין חיפוש פעיל
   if (!state.searchQuery || state.searchQuery === '__all__') {
@@ -4263,19 +4320,18 @@ state.expandedIds  = new Set(lsGet(LS_EXPANDED,  []));
   }
 
 updateUI();
-  setTab(state.activeTab, true);
+  setTab(state.activeTab, true, false);
 
-  const savedScrollY = Number(localStorage.getItem(LS_SCROLL) || 0);
+  const savedScrollY = Number(readLocal(LS_SCROLL) || 0);
   if (savedScrollY > 0) {
-      setTimeout(() => window.scrollTo({ top: savedScrollY, behavior: 'auto' }), 80);
+      setTimeout(() => { if (!activeAccount) window.scrollTo({ top: savedScrollY, behavior: 'auto' }); }, 80);
   }
 
   let scrollPersistTimer;
   window.addEventListener('scroll', () => {
       clearTimeout(scrollPersistTimer);
-      scrollPersistTimer = setTimeout(() => {
-          try { localStorage.setItem(LS_SCROLL, String(Math.round(window.scrollY))); } catch {}
-      }, 180);
+      const key=accountScrollKey(), y=Math.round(window.scrollY);
+      scrollPersistTimer = setTimeout(() => writeLocal(key,String(y)), 180);
   }, { passive: true });
 
   // כפתור איפוס כללי על הלוגו של TripMH (במצב עריכה חי פותח עריכת לוגו במקום לאפס)
@@ -4292,7 +4348,7 @@ updateUI();
       if (allStatBtn) allStatBtn.classList.add('active');
       state.expandedIds.clear();
       if (window.openGroups) window.openGroups.clear();
-      try { localStorage.setItem(LS_SCROLL, '0'); } catch {}
+      writeLocal(accountScrollKey(), '0');
       setTab('itinerary', true);
       updateUI();
       persistState();
@@ -4483,7 +4539,7 @@ updateUI();
   document.getElementById('btn-clear').addEventListener('click', () => {
     showConfirm('מחק הכל', 'האם אתה בטוח שברצונך למחוק את כל נתוני הטיול?', () => {
         saveToHistory();
-        [LS_DATA, LS_COMPLETED, LS_BOOKED, LS_EXPANDED, LS_BUDGET, LS_PREPAID, LS_GROUPS, LS_SCROLL].forEach(k => {
+        if (!activeAccount) [LS_DATA, LS_COMPLETED, LS_BOOKED, LS_EXPANDED, LS_BUDGET, LS_PREPAID, LS_GROUPS, LS_SCROLL].forEach(k => {
             try { localStorage.removeItem(k); } catch {}
         });
         state.data = { itinerary:[], options:[], tips:[], checklist:[], dictionary:[] };
@@ -4598,8 +4654,7 @@ updateUI();
   });
   
   // Logic for FAB (Scroll to Top)
-  const fabScrollTop = document.getElementById('fab-scroll-top');
-  let lastScrollYPos = window.scrollY;
+
   
   /* =========================================================
      OFFLINE SUPPORT & EVENT WIRING
@@ -4682,22 +4737,25 @@ updateUI();
       });
   }
   
-  window.addEventListener('scroll', () => {
-      const currentScrollY = window.scrollY;
-      
-      if (currentScrollY > 300 && currentScrollY < lastScrollYPos) {
-          fabScrollTop.classList.add('visible');
-      } else {
-          fabScrollTop.classList.remove('visible');
-      }
-      
-      lastScrollYPos = currentScrollY;
-      globalTooltip.classList.remove('visible');
-  }, { passive: true });
-  
-  fabScrollTop.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollControls = [[document.getElementById('fab-scroll-top'), false], [document.getElementById('fab-scroll-bottom'), true]];
+  function updateScrollControls() {
+    const root = document.scrollingElement;
+    const max = root.scrollHeight - root.clientHeight;
+    for (const [btn, down] of scrollControls) {
+      const visible = max > 160 && (down ? max - root.scrollTop > 64 : root.scrollTop > 64);
+      btn.classList.toggle('visible', visible);
+      btn.tabIndex = visible ? 0 : -1;
+      btn.setAttribute('aria-hidden', String(!visible));
+    }
+  }
+  for (const [btn, down] of scrollControls) btn.addEventListener('click', () => {
+    const root = document.scrollingElement;
+    window.scrollTo({top: down ? root.scrollHeight : 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
   });
+  window.addEventListener('scroll', () => { updateScrollControls(); globalTooltip.classList.remove('visible'); }, {passive:true});
+  window.addEventListener('resize', updateScrollControls, {passive:true});
+  if ('ResizeObserver' in window) new ResizeObserver(updateScrollControls).observe(document.getElementById('app'));
+  updateScrollControls();
 
   initTripMhAdminAndCms();
 });
@@ -4708,15 +4766,7 @@ updateUI();
 function initTripMhAdminAndCms() {
   const LS_CMS = 'tripmh_cms_v1';
   const LS_FB_CFG = 'tripmh_firebase_cfg_v1';
-  const LS_LOCAL_ADMIN = 'tripmh_local_admin_v1';
   const LS_LEGAL_ACK = 'tripmh_legal_ack_v1';
-  const IS_SAFE_MODE = new URLSearchParams(location.search).get('safemode') === '1';
-
-  const ADMIN_EMAILS = ['meirhadad74@gmail.com', 'meirhadad75@gmail.com'];
-  // ניתן להטמיע כאן Firebase Config קבוע או להדביק ישירות מתוך כניסת האדמין באתר
-  const DEFAULT_FIREBASE_CONFIG = {
-    apiKey: '', authDomain: '', projectId: '', storageBucket: '', messagingSenderId: '', appId: ''
-  };
 
   const DEFAULT_CMS = {
     brandName: 'TripMH',
@@ -4788,18 +4838,11 @@ function initTripMhAdminAndCms() {
     };
   }
 
-  function loadCms() {
-    try { return mergeCms(JSON.parse(localStorage.getItem(LS_CMS) || '{}')); }
-    catch { return mergeCms({}); }
-  }
-
+  function cmsLocalKey() { return activeAccount ? `tripmh_account_cms_v1:${activeAccount.scope}` : LS_CMS; }
+  function loadCms() { return mergeCms(lsGet(cmsLocalKey(),{})); }
   function getActiveFbConfig() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LS_FB_CFG) || 'null');
-      if (saved && saved.apiKey && saved.projectId) return saved;
-    } catch {}
-    if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) return DEFAULT_FIREBASE_CONFIG;
-    return null;
+    const cfg = window.TRIPMH_FIREBASE_CONFIG || lsGet(LS_FB_CFG,null);
+    return cfg?.apiKey && cfg?.projectId && cfg?.authDomain ? cfg : null;
   }
 
   function parseFbConfigText(raw) {
@@ -4814,7 +4857,7 @@ function initTripMhAdminAndCms() {
       .replace(/'([^']*)'/g, '"$1"')
       .replace(/,\s*}/g, '}');
     const parsed = JSON.parse(objStr);
-    if (!parsed.apiKey || !parsed.projectId) throw new Error('חסרים apiKey או projectId');
+    if (!parsed.apiKey || !parsed.projectId || !parsed.authDomain) throw new Error('חסרים apiKey, projectId או authDomain');
     return parsed;
   }
 
@@ -4832,259 +4875,375 @@ function initTripMhAdminAndCms() {
     lastHtmlTop: null,
     lastHtmlBot: null,
     lastJs: '',
-    localAdmin: localStorage.getItem(LS_LOCAL_ADMIN) === '1',
-    fb: { app: null, auth: null, db: null, user: null, mod: null, unsubCms: null, unsubUser: null, syncTimer: null, dirtyTrip: false, dirtyCms: false }
+    fb: { app:null, auth:null, db:null, user:null, mod:null, initializing:null, admin:false }
   };
   window.tripCms = cmsState.cms;
-
-  function isAdminEmail(email = '') {
-    return ADMIN_EMAILS.includes(String(email || '').toLowerCase().trim());
+  const byId = id => document.getElementById(id);
+  const canEditSite = () => true; // Editing a device or one's own site does not confer a cloud role.
+  const fb = cmsState.fb;
+  const textareaCfg = byId('admin-fb-cfg-input');
+  if (textareaCfg) {
+    textareaCfg.value = getActiveFbConfig() ? JSON.stringify(getActiveFbConfig(),null,2) : '';
+    if (window.TRIPMH_FIREBASE_CONFIG) textareaCfg.closest('details').hidden = true;
   }
-
-  function isCmsAdmin() {
-    if (getActiveFbConfig()) {
-      return Boolean(cmsState.fb.user && isAdminEmail(cmsState.fb.user.email));
-    }
-    return Boolean(cmsState.localAdmin);
+  function refreshAccountUi() {
+    const ctx = activeAccount;
+    const cfg = getActiveFbConfig();
+    const online = navigator.onLine;
+    const email = fb.user?.email || fb.user?.uid || '';
+    byId('admin-auth-status').textContent = ctx ? `מחובר לחשבון ${email}${fb.admin ? ' (מנהל עיצוב האתר)' : ''}. הטיול פרטי לחשבון הזה.` :
+      cfg ? 'מצב מקומי פעיל. התחברות פותחת סביבת טיול נפרדת. לא יועתקו אליה נתונים מהמכשיר ללא בחירה שלך.' :
+      'מצב מקומי פעיל. אפשר לתכנן, לערוך ולייצא גיבוי JSON גם בלי חשבון או ענן.';
+    byId('btn-admin-google-login').style.display = !ctx && cfg ? 'flex' : 'none';
+    byId('btn-admin-google-login').disabled = !online || !fb.auth;
+    byId('btn-admin-sync-now').style.display = ctx ? 'flex' : 'none';
+    byId('btn-admin-sync-now').disabled = !ctx || !online || ctx.busy || ctx.conflict || ctx.localConflict;
+    byId('btn-admin-logout').style.display = ctx ? 'flex' : 'none';
+    byId('btn-admin-logout').disabled = !!ctx?.busy;
+    byId('tripmh-account-actions').hidden = !ctx;
+    byId('tripmh-claim').hidden = !ctx || !tripSections.some(k=>readGuestTrip().data[k].length);
+    for (const id of ['tripmh-claim','tripmh-restore','tripmh-legacy','tripmh-resolve','tripmh-pause']) byId(id).disabled = !ctx || ctx.busy || ctx.localConflict || ((!online) && !['tripmh-claim','tripmh-pause'].includes(id));
+    byId('tripmh-pause').hidden = !ctx?.local.enabled;
+    byId('tripmh-resolve').hidden = !ctx?.conflict;
+    byId('tripmh-recovery').hidden = !ctx || !readLocal(recoveryKey(ctx));
+    const text = !ctx ? (cfg && online && !fb.auth ? 'מקומי, חיבור לענן לא זמין כרגע' : 'שמירה במכשיר') :
+      ctx.localConflict ? 'לשונית אחרת שינתה את סביבת החשבון. הורד JSON לפני רענון. הגיבוי מושהה בלשונית הזו.' : ctx.busy ? 'פעולת ענן מתבצעת…' : ctx.conflict ? 'נמצא גיבוי אחר בענן. הגיבוי האוטומטי ממתין לבחירה שלך.' :
+      ctx.status || (!online ? 'ללא רשת, עובד במכשיר' : ctx.local.enabled ? (ctx.local.dirty ? 'מקומי, ממתין לגיבוי' : 'גיבוי אוטומטי פעיל') : 'גיבוי אוטומטי כבוי במכשיר הזה');
+    byId('tripmh-backup-status').textContent = text;
+    byId('cms-sync-status').textContent = text;
+    const dot = byId('cms-sync-dot');
+    if (dot) dot.className = `cms-dot ${ctx?.busy?'saving':ctx?.conflict?'error':'local'}`;
+    const btn = byId('btn-cms-admin');
+    btn.classList.toggle('is-admin-logged',!!ctx);
+    btn.classList.toggle('is-editing',cmsState.liveEditMode);
+    btn.title = ctx ? 'חשבון, גיבוי ועריכת האתר' : 'מצב מקומי, גיבוי ועריכת האתר';
+    byId('cms-admin-label').textContent = ctx ? 'עריכת האתר שלי' : 'עריכת האתר במכשיר';
   }
-
-  function setSyncUi(kind, label) {
-    const dot = document.getElementById('cms-sync-dot');
-    const lbl = document.getElementById('cms-sync-status');
-    if (dot) dot.className = `cms-dot ${kind === 'online' ? '' : kind}`.trim();
-    if (lbl) lbl.textContent = label;
+  const updateAdminButtonUi = refreshAccountUi;
+  const recoveryKey = ctx => `tripmh_trip_recovery_v1:${ctx.scope}`;
+  const byteSize = str => new TextEncoder().encode(str).length;
+  const revOf = snap => {
+    if (!snap.exists()) return 0;
+    const rev = snap.data().revision;
+    if (!Number.isSafeInteger(rev) || rev < 1) throw new Error('גרסת ענן לא תקינה');
+    return rev;
+  };
+  const emptyTrip = () => normalizeTrip({data:{itinerary:[]}});
+  function readAccountTrip(ctx) {
+    try { return normalizeTrip(JSON.parse(ctx.local.tripText)); } catch { return emptyTrip(); }
   }
-
-  function updateAdminButtonUi() {
-    const btn = document.getElementById('btn-cms-admin');
-    if (!btn) return;
-    const logged = isCmsAdmin();
-    const user = cmsState.fb.user;
-    btn.classList.toggle('is-admin-logged', logged);
-    btn.classList.toggle('is-editing', cmsState.liveEditMode);
-
-    if (logged && user?.photoURL) {
-      btn.innerHTML = `<img src="${escHtml(user.photoURL)}" alt="Admin" />`;
-      btn.title = `אדמין מחובר (${user.email}) — לחץ לניהול האתר`;
-    } else if (logged) {
-      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`;
-      btn.title = 'מצב אדמין פעיל — לחץ לניהול ועריכת האתר';
-    } else {
-      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-      btn.title = 'כניסת אדמין לעריכת האתר';
-    }
-
-    const adminLbl = document.getElementById('cms-admin-label');
-    if (adminLbl) adminLbl.textContent = user ? '👑 ניהול האתר (ענן)' : '🛠️ ניהול האתר (מקומי)';
-
-    const authStatus = document.getElementById('admin-auth-status');
-    const hasFb = Boolean(getActiveFbConfig());
-    const btnG = document.getElementById('btn-admin-google-login');
-    const btnSync = document.getElementById('btn-admin-sync-now');
-    const btnLoc = document.getElementById('btn-admin-local-mode');
-    const btnOut = document.getElementById('btn-admin-logout');
-
-    if (user && isAdminEmail(user.email)) {
-      if (authStatus) authStatus.innerHTML = `🟢 מחובר כאדמין: <strong>${escHtml(user.email)}</strong><br>השינויים והמסלול מסונכרנים אוטומטית לענן.`;
-      if (btnG) btnG.style.display = 'none';
-      if (btnSync) btnSync.style.display = 'flex';
-      if (btnLoc) btnLoc.style.display = 'none';
-      if (btnOut) btnOut.style.display = 'flex';
-      setSyncUi('online', 'מסונכרן לענן ✓');
-    } else if (user) {
-      if (authStatus) authStatus.innerHTML = `⚠️ החשבון <strong>${escHtml(user.email)}</strong> אינו מוגדר כאדמין. עריכת האתר חסומה לחשבון זה.`;
-      if (btnG) btnG.style.display = 'none';
-      if (btnSync) btnSync.style.display = 'flex';
-      if (btnLoc) btnLoc.style.display = 'none';
-      if (btnOut) btnOut.style.display = 'flex';
-      setSyncUi('local', 'משתמש רגיל');
-    } else if (hasFb) {
-      if (authStatus) authStatus.textContent = 'התחבר עם חשבון Google של מנהל האתר כדי לפתוח את כלי העריכה המלאים וסנכרון הענן.';
-      if (btnG) btnG.style.display = 'flex';
-      if (btnSync) btnSync.style.display = 'none';
-      if (btnLoc) btnLoc.style.display = 'none';
-      if (btnOut) btnOut.style.display = 'none';
-      setSyncUi('local', 'מנותק');
-    } else {
-      if (authStatus) authStatus.textContent = cmsState.localAdmin
-        ? '🛠️ מצב עריכה מקומי פעיל. להפעלת התחברות Google וסנכרון ענן, הדבק את הגדרות ה-Firebase למטה.'
-        : 'להפעלת התחברות Google של אדמין וסנכרון ענן, הדבק Firebase Config למטה — או הפעל מצב עריכה מקומי מיד.';
-      if (btnG) btnG.style.display = 'none';
-      if (btnSync) btnSync.style.display = 'none';
-      if (btnLoc) btnLoc.style.display = cmsState.localAdmin ? 'none' : 'flex';
-      if (btnOut) btnOut.style.display = cmsState.localAdmin ? 'flex' : 'none';
-      setSyncUi('local', cmsState.localAdmin ? 'שמירה מקומית ✓' : 'אורח');
-    }
-
-    const fbArea = document.getElementById('admin-fb-cfg-input');
-    const activeCfg = getActiveFbConfig();
-    if (fbArea && document.activeElement !== fbArea) {
-      fbArea.value = activeCfg ? JSON.stringify(activeCfg, null, 2) : '';
-    }
+  function calledFor(ctx) { return activeAccount === ctx && fb.auth?.currentUser?.uid === ctx.uid; }
+  function requireCurrent(ctx) { if (!calledFor(ctx)) throw new Error('החשבון השתנה'); }
+  function ensureCloud(ctx) {
+    requireCurrent(ctx);
+    if (!navigator.onLine) throw new Error('אין רשת. אפשר להמשיך לעבוד במכשיר.');
   }
-
+  function saveAccountMeta(ctx, patch) {
+    const next = {...ctx.local,...patch};
+    if (!storeAccountTrip(ctx,next)) { warnTripStorage(); return false; }
+    ctx.local = next; return true;
+  }
+  function activateAccount(user) {
+    if ((!user && !activeAccount) || (user && activeAccount?.uid === user.uid)) { fb.user = user; refreshAccountUi(); return; }
+    if (activeAccount?.timer) clearTimeout(activeAccount.timer);
+    setLiveEditMode(false);
+    cmsState.studioDirty = false;
+    cmsState.draft = null;
+    cmsState.lastJsonRollback = null;
+    cmsState.liveSessionSnap = null;
+    cmsState.liveDrawerSession = null;
+    byId('cms-quick-menu').hidden = true;
+    fb.user = user;
+    fb.admin = false;
+    if (user) {
+      const scope = `${encodeURIComponent(getActiveFbConfig().projectId)}:${encodeURIComponent(user.uid)}`;
+      const ctx = {uid:user.uid,scope,timer:null,busy:false,conflict:false,localConflict:false,status:''};
+      ctx.disk=readLocal(accountTripKey(ctx));
+      const defaults = {tripText:JSON.stringify(emptyTrip()),view:{},enabled:false,dirty:false,revision:0};
+      ctx.local = {...defaults,...lsGet(accountTripKey(ctx),{})};
+      activeAccount = ctx;
+    } else activeAccount = null;
+    cmsState.cms = loadCms(); window.tripCms = cmsState.cms;
+    rebuildQuickFiltersFromCms();
+    if (activeAccount) applyTripWorkspace(readAccountTrip(activeAccount), activeAccount.local.view);
+    else applyTripWorkspace(readGuestTrip(),guestView());
+    refreshAccountUi();
+    if (activeAccount?.local.enabled && activeAccount.local.dirty) scheduleBackup();
+    if (activeAccount) refreshPersonalSite(activeAccount);
+  }
   async function initFirebaseForTripMh() {
     const cfg = getActiveFbConfig();
-    if (!cfg) { updateAdminButtonUi(); return; }
-    try {
-      const [appMod, authMod, fsMod] = await Promise.all([
-        import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'),
-        import('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js'),
-        import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')
-      ]);
-      cmsState.fb.mod = { appMod, authMod, fsMod };
-      cmsState.fb.app = appMod.initializeApp(cfg);
-      cmsState.fb.auth = authMod.getAuth(cmsState.fb.app);
-      cmsState.fb.db = fsMod.getFirestore(cmsState.fb.app);
-
-      // האזנה גלובלית להגדרות האתר (CMS)
-      cmsState.fb.unsubCms = fsMod.onSnapshot(fsMod.doc(cmsState.fb.db, 'tripMhGlobal', 'cms'), snap => {
-        if (!snap.exists() || cmsState.liveDrawerSession) return;
-        cmsState.cms = mergeCms(snap.data());
-        window.tripCms = cmsState.cms;
-        try { localStorage.setItem(LS_CMS, JSON.stringify(cmsState.cms)); } catch {}
-        rebuildQuickFiltersFromCms();
-        updateUI();
-        setSyncUi('online', 'מסונכרן לענן ✓');
-      }, () => {});
-
-      authMod.getRedirectResult(cmsState.fb.auth).catch(() => {});
-
-      authMod.onAuthStateChanged(cmsState.fb.auth, async user => {
-        if (cmsState.fb.unsubUser) { cmsState.fb.unsubUser(); cmsState.fb.unsubUser = null; }
-        cmsState.fb.user = user;
-        if (!isCmsAdmin() && cmsState.liveEditMode) setLiveEditMode(false);
-        updateAdminButtonUi();
-        if (user) {
-          startUserTripCloudSync(user.uid);
-        }
-      });
-    } catch (err) {
-      console.warn('TripMH Firebase init error:', err);
-      updateAdminButtonUi();
+    if (!cfg || fb.auth) return;
+    if (fb.initializing) return fb.initializing;
+    fb.initializing = (async () => {
+      try {
+        const sdk = await import('./tripmh-firebase-v1.js');
+        fb.mod = sdk;
+        const {apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId} = cfg;
+        fb.app = sdk.initializeApp({apiKey,authDomain,projectId,storageBucket,messagingSenderId,appId});
+        fb.auth = sdk.initializeAuth(fb.app,{persistence:[sdk.indexedDBLocalPersistence,sdk.browserLocalPersistence],popupRedirectResolver:sdk.browserPopupRedirectResolver});
+        fb.db = sdk.getFirestore(fb.app);
+        // Authentication/emulator wiring for tests is injected by the local test server.
+        sdk.onAuthStateChanged(fb.auth,activateAccount);
+        sdk.onIdTokenChanged(fb.auth,async user=>{
+          if (!user) return;
+          try {
+            const result = await sdk.getIdTokenResult(user);
+            if (fb.auth.currentUser === user && activeAccount?.uid === user.uid) {
+              fb.admin = result.claims.tripmhSiteAdmin === true;
+              refreshAccountUi();
+            }
+          } catch { /* offline does not affect the local workspace */ }
+        });
+      } catch (err) { console.warn('TripMH cloud initialization:',err.code || err.name); }
+      finally { fb.initializing = null; refreshAccountUi(); }
+    })();
+    return fb.initializing;
+  }
+  async function packedTrip(text) {
+    const src = new TextEncoder().encode(text);
+    if (src.length > 4000000) throw new Error('הטיול גדול מדי לגיבוי בענן. הורד גיבוי JSON.');
+    if (typeof CompressionStream === 'function' && src.length > 20000) {
+      const gz = new Uint8Array(await new Response(new Blob([src]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+      if (gz.length < 675000) {
+        let binary = '';
+        for (let i=0;i<gz.length;i+=8192) binary += String.fromCharCode(...gz.subarray(i,i+8192));
+        return {format:'gzip-base64-v1',payload:btoa(binary)};
+      }
     }
+    if (src.length > 900000) throw new Error('הטיול גדול מדי לגיבוי בענן. הורד גיבוי JSON.');
+    return {format:'json-v1',payload:text};
   }
-
-  function hasAnyLocalTripItems() {
-    const d = state.data;
-    return (d.itinerary.length + d.options.length + d.tips.length + d.checklist.length + d.dictionary.length) > 0;
-  }
-
-  function startUserTripCloudSync(uid) {
-    if (!cmsState.fb.db || !cmsState.fb.mod || !uid) return;
-    const { doc, onSnapshot } = cmsState.fb.mod.fsMod;
-    cmsState.fb.unsubUser = onSnapshot(doc(cmsState.fb.db, 'tripMhUsers', uid), snap => {
-      if (snap.metadata.hasPendingWrites || cmsState.fb.dirtyTrip) return;
-      if (!snap.exists()) {
-        if (hasAnyLocalTripItems()) pushTripDataToCloud(false);
-        return;
-      }
-      const remote = snap.data();
-      const localTs = lsGet('tripmh_updated_at', '');
-      if (remote?.data && (!hasAnyLocalTripItems() || (remote.updatedAt || '') > localTs)) {
-        state.data = {
-          itinerary: remote.data.itinerary || [],
-          options: remote.data.options || [],
-          tips: remote.data.tips || [],
-          checklist: remote.data.checklist || [],
-          dictionary: remote.data.dictionary || []
-        };
-        if (Array.isArray(remote.completedIds)) state.completedIds = new Set(remote.completedIds);
-        if (Array.isArray(remote.bookedIds)) state.bookedIds = new Set(remote.bookedIds);
-        if (remote.budgetToggles) state.budgetToggles = remote.budgetToggles;
-        if (remote.prepaidExpenses !== undefined) state.prepaidExpenses = remote.prepaidExpenses;
-        lsSet('tripmh_updated_at', remote.updatedAt || new Date().toISOString());
-        lsSet(LS_DATA, state.data);
-        lsSet(LS_COMPLETED, [...state.completedIds]);
-        lsSet(LS_BOOKED, [...state.bookedIds]);
-        lsSet(LS_BUDGET, state.budgetToggles);
-        lsSet(LS_PREPAID, state.prepaidExpenses);
-        updateUI();
-        setSyncUi('online', 'מסונכרן לענן ✓');
-      }
-    }, err => console.warn('Trip cloud listener skipped:', err));
-  }
-
-  window.flushTripCloudSync = async function() {
-    if (!navigator.onLine) return;
-    if (cmsState.fb.dirtyTrip && cmsState.fb.user) await pushTripDataToCloud(false);
-    if (cmsState.fb.dirtyCms && isCmsAdmin()) await saveCmsConfig(cmsState.cms, '');
-  };
-
-  async function pushTripDataToCloud(showMsg = false) {
-    if (!cmsState.fb.db || !cmsState.fb.mod || !cmsState.fb.user) return;
+  async function unpackTrip(remote) {
+    if (typeof remote?.payload !== 'string' || remote.payload.length > 900000) throw new Error('גיבוי ענן לא תקין');
+    if (remote.format === 'json-v1') return normalizeTrip(JSON.parse(remote.payload));
+    if (remote.format !== 'gzip-base64-v1' || typeof DecompressionStream !== 'function') throw new Error('גרסת הדפדפן אינה יכולה לפתוח גיבוי זה');
+    const bytes = Uint8Array.from(atob(remote.payload), ch => ch.charCodeAt(0));
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    const chunks = []; let length = 0;
     try {
-      const { doc, setDoc } = cmsState.fb.mod.fsMod;
-      const now = new Date().toISOString();
-      const payload = {
-        updatedAt: now,
-        ownerEmail: cmsState.fb.user.email || '',
-        data: state.data,
-        completedIds: [...state.completedIds],
-        bookedIds: [...state.bookedIds],
-        budgetToggles: state.budgetToggles,
-        prepaidExpenses: state.prepaidExpenses
-      };
-      if (new Blob([JSON.stringify(payload)]).size > 950000) {
-        if (showMsg) addToast('הנתונים גדולים מ-1MB — השתמש בגיבוי JSON מקומי', 'warning');
-        return;
+      for (;;) {
+        const {done,value} = await stream.read();
+        if (done) break;
+        length += value.length;
+        if (length > 4000000) throw new Error('גיבוי גדול מהמגבלה');
+        chunks.push(value);
       }
-      setSyncUi('saving', 'שומר לענן...');
-      if (!navigator.onLine) { cmsState.fb.dirtyTrip = true; setSyncUi('local', 'ממתין לרשת'); return; }
-      await setDoc(doc(cmsState.fb.db, 'tripMhUsers', cmsState.fb.user.uid), payload, { merge: true });
-      cmsState.fb.dirtyTrip = false;
-      lsSet('tripmh_updated_at', now);
-      setSyncUi('online', 'מסונכרן לענן ✓');
-      if (showMsg) addToast('☁️ נתוני הטיול סונכרנו לענן בהצלחה!', 'success');
-    } catch (err) {
-      cmsState.fb.dirtyTrip = true;
-      setSyncUi('error', 'שגיאת סנכרון');
-      if (showMsg) addToast(`שגיאת סנכרון ענן: ${err.message}`, 'error');
-    }
+    } finally { await stream.cancel().catch(()=>{}); }
+    return normalizeTrip(JSON.parse(await new Blob(chunks).text()));
   }
-
-  window.scheduleTripCloudSync = function() {
-    lsSet('tripmh_updated_at', new Date().toISOString());
-    if (!cmsState.fb.user || !cmsState.fb.db) return;
-    cmsState.fb.dirtyTrip = true;
-    clearTimeout(cmsState.fb.syncTimer);
-    cmsState.fb.syncTimer = setTimeout(() => pushTripDataToCloud(false), 1200);
-  };
-
-  async function saveCmsConfig(nextCms = cmsState.cms, msg = '✅ שינויי האתר נשמרו ופורסמו!') {
+  const backupRef = ctx => fb.mod.doc(fb.db,'tripMhBackupsV1',ctx.uid);
+  function scheduleBackup() {
+    const ctx = activeAccount;
+    if (!ctx?.local.enabled || !ctx.local.dirty || ctx.conflict || ctx.localConflict || !navigator.onLine) { refreshAccountUi(); return; }
+    ctx.status = '';
+    clearTimeout(ctx.timer);
+    ctx.timer = setTimeout(()=>backupTrip(ctx),1600);
+    refreshAccountUi();
+  }
+  window.scheduleTripCloudSync = scheduleBackup;
+  window.flushTripCloudSync = scheduleBackup;
+  function cloudError(e) {
+    if (e.code === 'permission-denied' || e.code === 'firestore/permission-denied') return 'Firebase לא אישר את הפעולה. בדוק את החוקים ואת החשבון. הנתונים במכשיר לא שונו.';
+    if (e.code === 'unavailable' || e.code === 'firestore/unavailable') return 'הענן אינו זמין כרגע. הנתונים נשארו במכשיר.';
+    return e.message || 'פעולת הענן לא הושלמה';
+  }
+  async function accountWork(ctx, run, notify = true) {
+    if (!ctx || ctx.busy || ctx.localConflict) return;
+    ctx.busy = true; refreshAccountUi();
+    try { ensureCloud(ctx); await run(); }
+    catch (e) {
+      if (!calledFor(ctx)) return;
+      if (e.code === 'tripmh/conflict') { ctx.conflict = true; ctx.status = ''; }
+      else ctx.status = cloudError(e);
+      if (notify && byId('modal-admin').classList.contains('hidden')) addToast(ctx.conflict ? 'הגיבוי בענן השתנה. בחר אם לשחזר או להחליף אותו.' : ctx.status,'warning');
+    } finally { ctx.busy = false; if (calledFor(ctx)) refreshAccountUi(); }
+  }
+  function conflictError() { return Object.assign(new Error('גיבוי בענן השתנה'),{code:'tripmh/conflict'}); }
+  async function writeBackup(ctx, expected) {
+    const sdk = fb.mod;
+    const text = JSON.stringify(tripSnapshot());
+    const packed = await packedTrip(text);
+    ensureCloud(ctx);
+    if (ctx.localConflict) throw new Error('לשונית אחרת עדכנה את הטיול במכשיר');
+    const ref = backupRef(ctx);
+    await sdk.runTransaction(fb.db, async tx=>{
+      ensureCloud(ctx);
+      const snap = await tx.get(ref);
+      ensureCloud(ctx);
+      if (ctx.localConflict) throw new Error('לשונית אחרת עדכנה את הטיול במכשיר');
+      if (revOf(snap) !== expected) throw conflictError();
+      tx.set(ref,{...packed,revision:expected+1,savedAt:sdk.serverTimestamp()});
+    });
+    requireCurrent(ctx);
+    const dirty = JSON.stringify(tripSnapshot()) !== text;
+    const ok = saveAccountMeta(ctx,{revision:expected+1,enabled:true,dirty});
+    ctx.conflict = !ok;
+    ctx.status = ok ? 'הגיבוי נשמר בענן ✓' : 'הגיבוי נשמר בענן, אך לא ניתן לעדכן את המעקב במכשיר';
+    if (dirty && ok) scheduleBackup();
+  }
+  function backupTrip(ctx,manual = false,replace = false) {
+    if (!ctx || (!manual && (!ctx.local.enabled || !ctx.local.dirty || ctx.conflict))) return;
+    return accountWork(ctx,async()=>{
+      let expected = ctx.local.revision;
+      if (replace) {
+        const remote = await fb.mod.getDoc(backupRef(ctx));
+        ensureCloud(ctx);
+        expected = revOf(remote);
+        if (!confirm(`להחליף את גיבוי הענן של ${fb.user.email || ctx.uid} בעותק מהמכשיר? מומלץ להוריד תחילה גיבוי.`)) return;
+      } else if (manual && !ctx.local.enabled && !confirm(`להפעיל גיבוי לחשבון ${fb.user.email || ctx.uid}? המסלול, הצ׳ק ליסט, התקציב וערכת הצבעים בסביבת החשבון יישמרו ב-Firebase. הגיבוי יתעדכן אוטומטית במכשיר הזה.`)) return;
+      await writeBackup(ctx,expected);
+      if (manual && byId('modal-admin').classList.contains('hidden')) addToast(ctx.status,'success');
+    },manual);
+  }
+  async function restoreTrip(ctx, mode) {
+    await accountWork(ctx,async()=>{
+      const sdk = fb.mod;
+      const before = JSON.stringify(tripSnapshot());
+      const ref = mode === 'legacy' ? sdk.doc(fb.db,'tripMhUsers',ctx.uid) : backupRef(ctx);
+      const snap = await sdk.getDoc(ref);
+      ensureCloud(ctx);
+      if (!snap.exists()) { ctx.status = 'לא נמצא גיבוי לחשבון הזה'; return; }
+      const data = snap.data();
+      const trip = mode === 'legacy' ? normalizeTrip(data) : await unpackTrip(data);
+      requireCurrent(ctx);
+      if (before !== JSON.stringify(tripSnapshot())) throw new Error('הטיול במכשיר השתנה בזמן הטעינה. נסה שוב.');
+      if (!confirm(`לשחזר ${mode === 'legacy' ? 'את הגיבוי מהגרסה הישנה' : 'את גיבוי הענן'} של ${fb.user.email || ctx.uid}? העותק הנוכחי יישמר להורדה לפני ההחלפה.`)) return;
+      if (!writeLocal(recoveryKey(ctx), before)) throw new Error('לא ניתן לשמור עותק חירום במכשיר. הורד JSON ונסה שוב.');
+      if (!saveAccountMeta(ctx,{tripText:JSON.stringify(trip),view:{},dirty:mode === 'legacy',revision:mode === 'legacy' ? ctx.local.revision : revOf(snap),enabled:mode === 'legacy' ? false : ctx.local.enabled})) return;
+      ctx.conflict = false;
+      applyTripWorkspace(trip);
+      ctx.status = mode === 'legacy' ? 'הגיבוי הישן הועתק למכשיר. הפעל גיבוי חדש כשתרצה.' : 'גיבוי הענן שוחזר ✓';
+    });
+  }
+  function safeSiteDesign(input) {
+    const src = input && typeof input === 'object' ? input : {};
+    const text = (value, max, fallback='') => typeof value === 'string' ? value.slice(0,max) : fallback;
+    const typed = (shape,obj) => Object.fromEntries(Object.entries(shape).map(([k,v])=>[k,
+      typeof obj?.[k] === typeof v ? (typeof v === 'string' ? text(obj[k],4096) : obj[k]) : v]));
+    const out = typed({brandName:DEFAULT_CMS.brandName,pageTitle:DEFAULT_CMS.pageTitle,searchPlaceholder:DEFAULT_CMS.searchPlaceholder},src);
+    out.brandLogo = typeof src.brandLogo==='string' && /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(src.brandLogo) && src.brandLogo.length<=140000 ? src.brandLogo : '';
+    out.announcement = typed(DEFAULT_CMS.announcement,src.announcement);
+    if (!['accent','success','warning','danger'].includes(out.announcement.tone)) out.announcement.tone = 'accent';
+    out.tabs = Object.fromEntries(Object.entries(DEFAULT_CMS.tabs).map(([key,val])=>[key,typed(val,src.tabs?.[key])]));
+    out.quickFilters = (Array.isArray(src.quickFilters) ? src.quickFilters : DEFAULT_CMS.quickFilters).slice(0,40).filter(x=>x && typeof x.val==='string').map(x=>({val:text(x.val,120),label:text(x.label,300),visible:x.visible!==false}));
+    out.visibility = typed(DEFAULT_CMS.visibility, src.visibility);
+    out.layout = typed(DEFAULT_CMS.layout,src.layout);
+    out.theme = Object.fromEntries(Object.entries(DEFAULT_CMS.theme).filter(([k])=>k!=='customCss').map(([k,v])=>[k,/^#[0-9a-f]{6}$/i.test(String(src.theme?.[k])) ? src.theme[k] : v]));
+    out.legal = typed(DEFAULT_CMS.legal,src.legal);
+    out.textOverrides = Object.fromEntries(Object.entries(src.textOverrides||{}).filter(([k,v])=>/^(id:|el:|stat:|empty:|ph:)/.test(k) && typeof v==='string').slice(0,50).map(([k,v])=>[k.slice(0,120),text(v,600)]));
+    return out;
+  }
+  window.importTripCmsConfig = raw => { if (confirm('לייבא גם את העיצוב שבקובץ? רק תוכן ועיצוב נתמכים, ללא קוד.')) saveCmsConfig(safeSiteDesign(raw),''); };
+  async function saveCmsConfig(nextCms = cmsState.cms, msg = '✅ שינויי האתר נשמרו במכשיר') {
     cmsState.cms = mergeCms(nextCms);
     window.tripCms = cmsState.cms;
-    try { localStorage.setItem(LS_CMS, JSON.stringify(cmsState.cms)); } catch {}
+    const saved = lsSet(cmsLocalKey(),cmsState.cms);
+    if (saved && activeAccount) lsSet(siteAppliedKey(activeAccount),null);
     rebuildQuickFiltersFromCms();
     applyTripCmsToDom();
-
-    if (cmsState.fb.db && cmsState.fb.mod && cmsState.fb.user && isAdminEmail(cmsState.fb.user.email)) {
-      if (new Blob([JSON.stringify(cmsState.cms)]).size > 950000) {
-        addToast('הגדרות ה-CMS חורגות מ-1MB (הקטן לוגו ונסה שוב)', 'error');
-        return;
-      }
-      if (!navigator.onLine) {
-        cmsState.fb.dirtyCms = true;
-        setSyncUi('local', 'נשמר מקומית (ממתין לרשת)');
-        if (msg) addToast('💾 נשמר מקומית — יסתנכרן אוטומטית בחזרת האינטרנט', 'warning');
-        return;
-      }
-      setSyncUi('saving', 'שומר לענן...');
-      try {
-        const { doc, setDoc } = cmsState.fb.mod.fsMod;
-        await setDoc(doc(cmsState.fb.db, 'tripMhGlobal', 'cms'), JSON.parse(JSON.stringify(cmsState.cms)));
-        cmsState.fb.dirtyCms = false;
-        setSyncUi('online', 'מסונכרן לענן ✓');
-      } catch (err) {
-        cmsState.fb.dirtyCms = true;
-        setSyncUi('error', 'שגיאת שמירה');
-        addToast(`שגיאת שמירת CMS בענן (פרסם firestore.rules): ${err.message}`, 'error');
-        return;
-      }
-    }
-    if (msg) addToast(msg, 'success');
+    if (!saved) warnTripStorage();
+    else if (msg) addToast(msg, 'success');
+    return saved;
   }
   window.saveTripCmsConfig = saveCmsConfig;
+  const siteAppliedKey = ctx => `tripmh_account_site_applied_v1:${ctx.scope}`;
+  async function refreshPersonalSite(ctx) {
+    if (!calledFor(ctx) || !navigator.onLine) return;
+    const key = cmsLocalKey();
+    const prior = readLocal(key);
+    const lastApplied = lsGet(siteAppliedKey(ctx),null);
+    if (prior !== null && lastApplied !== prior) return;
+    try {
+      const snap = await fb.mod.getDoc(fb.mod.doc(fb.db,'tripMhSitesV1',ctx.uid));
+      if (!calledFor(ctx) || !snap.exists() || readLocal(key)!==prior || cmsState.liveEditMode || !byId('cms-studio-modal').classList.contains('hidden')) return;
+      const design = mergeCms(safeSiteDesign(JSON.parse(snap.data().design)));
+      const str = JSON.stringify(design);
+      if (str === prior || !writeLocal(key,str)) return;
+      lsSet(siteAppliedKey(ctx),str);
+      cmsState.cms=design; window.tripCms=design;
+      rebuildQuickFiltersFromCms(); updateUI();
+    } catch { /* local site remains available */ }
+  }
+  function renderSiteCloudTools(body, draft) {
+    const ctx = activeAccount;
+    body.innerHTML = `<div class="cms-sub-card"><h4>עיצוב האתר בענן</h4>
+      <p>כאן שומרים עיצוב ותוכן תצוגה בלבד. טיולים, הגדרות החיבור וקוד מותאם לא עוברים דרך העורך הזה.</p>
+      ${ctx ? `<label class="edit-label" for="st-site-target">${fb.admin ? 'UID של האתר לעריכה (ריק = האתר שלי)' : 'האתר שלי'}</label>
+      <input class="edit-input" id="st-site-target" ${fb.admin?'':'hidden'} dir="ltr" autocomplete="off" maxlength="128" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-block:8px;">
+        <button class="cms-dock-btn" type="button" id="st-site-load">טען גרסה מהענן</button>
+        <button class="cms-dock-btn" type="button" id="st-site-from-local">השתמש בטיוטה שלי</button>
+        ${fb.admin ? '<button class="cms-dock-btn" type="button" id="st-site-legacy">טען עיצוב כללי ישן</button>' : ''}
+      </div><p id="st-site-status" role="status"></p>
+      <textarea id="st-site-area" aria-label="עיצוב האתר בפורמט JSON" class="edit-input cms-code-area" style="min-height:140px" dir="ltr"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="cms-dock-btn" type="button" id="st-site-apply">החל על הטיוטה שלי במכשיר</button>
+      <button class="cms-dock-btn is-primary" type="button" id="st-site-publish">שמור גרסת עיצוב בענן</button></div>` : '<p>התחבר לחשבון כדי להשתמש בעיצוב בענן. הטיוטה הרגילה זמינה במכשיר גם ללא חיבור.</p>'}</div>
+      <div class="cms-sub-card"><h4>קוד מהגרסה הקודמת</h4><p>קוד מותאם לא מופעל. קוד קודם נשמר ב-JSON המקומי כדי שניתן יהיה להעתיק אותו ידנית לפרויקט מקור אחרי בדיקה.</p></div>`;
+    if (!ctx) return;
+    const area = byId('st-site-area');
+    const targetInput = byId('st-site-target');
+    const status = byId('st-site-status');
+    let loaded = null, busy = false;
+    const target = () => targetInput.value.trim() || ctx.uid;
+    const siteRef = uid => {
+      ensureCloud(ctx);
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid) || (uid!==ctx.uid && !fb.admin)) throw new Error('אין הרשאה לאתר הזה או שה-UID אינו תקין');
+      return fb.mod.doc(fb.db,'tripMhSitesV1',uid);
+    };
+    const work = async fn => {
+      if (busy) return;
+      busy = true;
+      try { await fn(); }
+      catch(e) { if (calledFor(ctx) && area.isConnected) status.textContent = e.code === 'tripmh/conflict' ? 'גרסת האתר השתנתה. העתק את הטיוטה, טען מחדש והשווה לפני שמירה.' : cloudError(e); }
+      finally { busy=false; }
+    };
+    targetInput.oninput = () => { loaded=null; area.value=''; status.textContent=''; };
+    byId('st-site-load').onclick = () => work(async()=>{
+      const uid=target(); const snap=await fb.mod.getDoc(siteRef(uid)); requireCurrent(ctx);
+      if (uid!==target() || !area.isConnected) return;
+      loaded={uid,rev:revOf(snap)};
+      area.value=JSON.stringify(safeSiteDesign(snap.exists()?JSON.parse(snap.data().design):{}),null,2);
+      status.textContent=snap.exists()?`גרסת ענן ${loaded.rev} נטענה`:'אין גרסת ענן, אפשר ליצור אחת';
+    });
+    byId('st-site-from-local').onclick = () => { if (target() !== ctx.uid) { status.textContent='אפשר להשתמש בטיוטה המקומית רק באתר שלך'; return; } area.value=JSON.stringify(safeSiteDesign(draft),null,2); };
+    byId('st-site-legacy')?.addEventListener('click',()=>work(async()=>{
+      if (target()!==ctx.uid) throw new Error('ייבוא עיצוב ישן מיועד לאתר שלך בלבד');
+      ensureCloud(ctx);
+      const snap=await fb.mod.getDoc(fb.mod.doc(fb.db,'tripMhGlobal','cms')); requireCurrent(ctx);
+      if (target()!==ctx.uid || !area.isConnected) return;
+      if (!snap.exists()) throw new Error('לא נמצא עיצוב ישן בענן');
+      area.value=JSON.stringify(safeSiteDesign(snap.data()),null,2);
+      status.textContent='עיצוב ישן נטען ללא קוד. יש לשמור אותו בנפרד.';
+    }));
+    byId('st-site-apply').onclick = () => work(async()=>{
+      requireCurrent(ctx);
+      if (target()!==ctx.uid) throw new Error('אי אפשר להחיל עיצוב של משתמש אחר על הטיוטה שלך דרך פעולה זו');
+      const design=safeSiteDesign(JSON.parse(area.value));
+      if (!confirm('להחליף את טיוטת העיצוב המקומית?')) return;
+      cmsState.draft=mergeCms(design); cmsState.studioDirty=true;
+      renderStudioTab('identity');
+    });
+    byId('st-site-publish').onclick = () => work(async()=>{
+      const uid=target(); const ref=siteRef(uid);
+      if (!loaded || loaded.uid!==uid) throw new Error('טען את גרסת היעד לפני שמירה. לאחר הטעינה אפשר להכניס את הטיוטה שלך.');
+      const design=JSON.stringify(safeSiteDesign(JSON.parse(area.value)));
+      if (byteSize(design)>200000) throw new Error('העיצוב גדול מדי. הקטן את הלוגו או את אורך הטקסטים.');
+      if (!confirm(uid===ctx.uid?'לשמור עיצוב בענן לאתר שלך?':`לשמור את עיצוב האתר של UID ${uid}?`)) return;
+      const sdk=fb.mod; const rev=loaded.rev;
+      await sdk.runTransaction(fb.db, async tx=>{
+        requireCurrent(ctx);
+        const snap=await tx.get(ref);
+        requireCurrent(ctx);
+        if (revOf(snap)!==rev) throw conflictError();
+        tx.set(ref,{revision:rev+1,design,savedAt:sdk.serverTimestamp()});
+      });
+      if (calledFor(ctx) && area.isConnected && target()===uid) {
+        if (uid===ctx.uid && JSON.stringify(safeSiteDesign(cmsState.cms))===design) lsSet(siteAppliedKey(ctx),readLocal(cmsLocalKey()));
+        loaded={uid,rev:rev+1}; status.textContent=`עיצוב האתר נשמר בענן, גרסה ${rev+1}`;
+      }
+    });
+  }
 
   function applyCmsTheme(cms = cmsState.cms) {
     let st = document.getElementById('tripmh-cms-theme-style');
@@ -5093,27 +5252,26 @@ function initTripMhAdminAndCms() {
     const ly = cms.layout || {};
     const rad = Math.max(4, Math.min(26, Number(ly.radius) || 12));
     const scale = Math.max(85, Math.min(120, Number(ly.fontScale) || 100));
-    const safeCss = IS_SAFE_MODE ? '' : String(th.customCss || '').replace(/<\/style/gi, '');
+    const color = (value, fallback) => /^#[0-9a-f]{6}$/i.test(String(value)) ? value : fallback;
     st.textContent = `
       html { font-size: ${Math.round(16 * scale / 100)}px; }
       :root {
-        --bg: ${th.darkBg || '#0c0f14'};
-        --bg-card: ${th.darkCard || '#161c25'};
-        --text: ${th.darkText || '#e8ecf2'};
-        --accent: ${th.darkAccent || '#22d3ee'};
+        --bg: ${color(th.darkBg, '#0c0f14')};
+        --bg-card: ${color(th.darkCard, '#161c25')};
+        --text: ${color(th.darkText, '#e8ecf2')};
+        --accent: ${color(th.darkAccent, '#22d3ee')};
         --accent-glow: color-mix(in srgb, var(--accent) 13%, transparent);
         --accent-border: color-mix(in srgb, var(--accent) 30%, transparent);
         --r: ${rad}px;
       }
       html.light {
-        --bg: ${th.lightBg || '#f2f4f8'};
-        --bg-card: ${th.lightCard || '#ffffff'};
-        --text: ${th.lightText || '#111827'};
-        --accent: ${th.lightAccent || '#0891b2'};
+        --bg: ${color(th.lightBg, '#f2f4f8')};
+        --bg-card: ${color(th.lightCard, '#ffffff')};
+        --text: ${color(th.lightText, '#111827')};
+        --accent: ${color(th.lightAccent, '#0891b2')};
         --accent-glow: color-mix(in srgb, var(--accent) 10%, transparent);
         --accent-border: color-mix(in srgb, var(--accent) 26%, transparent);
       }
-      ${safeCss}
     `;
   }
 
@@ -5154,30 +5312,6 @@ function initTripMhAdminAndCms() {
     }
   }
 
-  function applyCustomCode(forceJs = false) {
-    const cc = cmsState.cms.customCode || {};
-    const on = cc.enabled !== false && !IS_SAFE_MODE;
-    const topEl = document.getElementById('cms-custom-html-top');
-    if (topEl) {
-      const h = on ? String(cc.htmlTop || '').trim() : '';
-      topEl.hidden = !h;
-      if (cmsState.lastHtmlTop !== h) { topEl.innerHTML = h; cmsState.lastHtmlTop = h; }
-    }
-    const botEl = document.getElementById('cms-custom-html-bottom');
-    if (botEl) {
-      const h = on ? String(cc.htmlBottom || '').trim() : '';
-      botEl.hidden = !h;
-      if (cmsState.lastHtmlBot !== h) { botEl.innerHTML = h; cmsState.lastHtmlBot = h; }
-    }
-    window.TRIPMH_API = { state, cmsState, updateUI, persistState, addToast, setTab };
-    const js = on ? String(cc.js || '').trim() : '';
-    if (js && (forceJs || js !== cmsState.lastJs)) {
-      cmsState.lastJs = js;
-      try { new Function('api', js)(window.TRIPMH_API); }
-      catch (err) { addToast(`שגיאת JS מותאם: ${err.message}`, 'error'); }
-    } else if (!js) cmsState.lastJs = '';
-  }
-
   function applyTripCmsToDom() {
     const cms = cmsState.cms;
     registerEditableNodes();
@@ -5185,7 +5319,7 @@ function initTripMhAdminAndCms() {
 
     if (cms.pageTitle) document.title = cms.pageTitle;
     const titleEl = document.querySelector('#app-logo .logo-title');
-    if (titleEl && cms.brandName) titleEl.textContent = cms.brandName;
+    if (titleEl && cms.brandName) { titleEl.textContent = cms.brandName; titleEl.title = cms.brandName; }
     const logoBox = document.querySelector('#app-logo .logo-icon');
     if (logoBox) {
       if (cms.brandLogo) {
@@ -5256,7 +5390,6 @@ function initTripMhAdminAndCms() {
       }
     });
 
-    applyCustomCode(false);
     if (cmsState.liveEditMode) mountLiveEditPencils();
   }
   window.applyTripCmsToDom = applyTripCmsToDom;
@@ -5371,7 +5504,7 @@ function initTripMhAdminAndCms() {
   window.closeTripLiveDrawer = closeLiveDrawer;
 
   function setLiveEditMode(on) {
-    const next = Boolean(on && isCmsAdmin());
+    const next = Boolean(on && canEditSite());
     if (next && !cmsState.liveEditMode) {
       cmsState.liveSessionSnap = JSON.parse(JSON.stringify(cmsState.cms));
       cmsState.liveSessionDirty = false;
@@ -5535,7 +5668,7 @@ function initTripMhAdminAndCms() {
   }
 
   function openCmsStudio(tab = 'identity') {
-    if (!isCmsAdmin()) { document.getElementById('modal-admin').classList.remove('hidden'); return; }
+    if (!canEditSite()) { document.getElementById('modal-admin').classList.remove('hidden'); return; }
     document.getElementById('cms-quick-menu').hidden = true;
     cmsState.draft = JSON.parse(JSON.stringify(cmsState.cms));
     cmsState.studioTab = tab;
@@ -5667,7 +5800,7 @@ function initTripMhAdminAndCms() {
       ];
       body.innerHTML = `
         <div class="cms-sub-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><h4>🎨 צבעים, פריסה ו-CSS חי</h4><button type="button" id="st-reset-th" class="cms-dock-btn is-danger">↩️ אפס עיצוב</button></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><h4>🎨 צבעים ופריסה</h4><button type="button" id="st-reset-th" class="cms-dock-btn is-danger">↩️ אפס עיצוב</button></div>
           <div class="cms-color-grid">
             ${cols.map(([k, lbl]) => `<label class="cms-color-box"><span>${lbl}</span><input type="color" data-th="${k}" value="${escHtml(th[k] || '#22d3ee')}" /></label>`).join('')}
           </div>
@@ -5675,7 +5808,7 @@ function initTripMhAdminAndCms() {
             <div class="edit-group"><label class="edit-label">עיגול פינות: <b id="st-rad-v">${ly.radius || 12}px</b></label><input type="range" id="st-rad" min="4" max="24" value="${ly.radius || 12}" style="width:100%;" /></div>
             <div class="edit-group"><label class="edit-label">גודל גופן: <b id="st-fnt-v">${ly.fontScale || 100}%</b></label><input type="range" id="st-fnt" min="85" max="120" value="${ly.fontScale || 100}" style="width:100%;" /></div>
           </div>
-          <label class="edit-label">CSS מותאם אישית (תצוגה חיה)</label>
+          <label class="edit-label">CSS ישן (נשמר בקובץ JSON בלבד, אינו מופעל)</label>
           <textarea id="st-css" class="edit-input cms-code-area">${escHtml(th.customCss || '')}</textarea>
         </div>`;
       const sync = () => {
@@ -5694,88 +5827,7 @@ function initTripMhAdminAndCms() {
       };
     }
 
-    else if (tab === 'firebase') {
-      const cc = d.customCode || { enabled: true, htmlTop: '', htmlBottom: '', js: '' };
-      const cfg = getActiveFbConfig();
-      const projId = cfg?.projectId || 'YOUR_PROJECT_ID';
-      const rulesText = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isAdmin() {\n      return request.auth != null && request.auth.token.email in ['meirhadad74@gmail.com', 'meirhadad75@gmail.com'];\n    }\n    match /tripMhGlobal/{docId} {\n      allow read: if true;\n      allow write: if isAdmin();\n    }\n    match /tripMhUsers/{uid} {\n      allow read, write: if request.auth != null && (request.auth.uid == uid || isAdmin());\n    }\n  }\n}`;
-      body.innerHTML = `
-        <div class="cms-sub-card">
-          <h4>🔥 עורך מסמכי Firebase Firestore חי</h4>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <select id="st-fb-doc-sel" class="edit-input" style="flex:1;min-width:180px;padding:8px 10px;">
-              <option value="tripMhGlobal::cms">🌐 tripMhGlobal / cms (עיצוב והגדרות האתר)</option>
-              ${cmsState.fb.user ? `<option value="tripMhUsers::${escHtml(cmsState.fb.user.uid)}">👤 tripMhUsers / ${escHtml(cmsState.fb.user.email)} (נתוני הטיול)</option>` : ''}
-            </select>
-            <button type="button" id="st-fb-load" class="cms-dock-btn">⬇️ טען מ-Firebase</button>
-          </div>
-          <div id="st-fb-meta" style="font-size:11.5px;color:var(--accent);font-weight:600;"></div>
-          <textarea id="st-fb-area" class="edit-input cms-code-area" style="min-height:130px;" placeholder="לחץ 'טען מ-Firebase'..."></textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="st-fb-save" class="cms-dock-btn is-primary">🔥 שמור ישירות ל-Firebase</button>
-            <button type="button" id="st-fb-fmt" class="cms-dock-btn">✨ סדר פורמט</button>
-          </div>
-        </div>
-        <div class="cms-sub-card">
-          <h4>⚡ קוד חי בענן (HTML / JS — חירום: <code>?safemode=1</code>)</h4>
-          <label class="cms-toggle-row"><input type="checkbox" id="st-cc-on" ${cc.enabled !== false ? 'checked' : ''} /><span>הפעל קוד HTML / JS מותאם</span></label>
-          <label class="edit-label">HTML בראש הדף</label><textarea id="st-cc-top" class="edit-input cms-code-area" style="min-height:65px;">${escHtml(cc.htmlTop || '')}</textarea>
-          <label class="edit-label">HTML בתחתית הדף</label><textarea id="st-cc-bot" class="edit-input cms-code-area" style="min-height:65px;">${escHtml(cc.htmlBottom || '')}</textarea>
-          <label class="edit-label">JavaScript חי (מקבל <code>api</code>)</label><textarea id="st-cc-js" class="edit-input cms-code-area" style="min-height:85px;">${escHtml(cc.js || '')}</textarea>
-        </div>
-        <div class="cms-sub-card">
-          <h4>🔥 חוקי אבטחה ל-Firebase (<code>firestore.rules</code>)</h4>
-          <textarea id="st-rules" class="edit-input cms-code-area" style="min-height:130px;">${escHtml(rulesText)}</textarea>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="st-copy-rules" class="cms-dock-btn">📋 העתק Rules</button>
-            <a href="https://console.firebase.google.com/project/${encodeURIComponent(projId)}/firestore/rules" target="_blank" rel="noopener noreferrer" class="cms-dock-btn is-primary" style="text-decoration:none;">🔗 פתח Rules ב-Firebase Console ↗</a>
-          </div>
-        </div>`;
-      const sync = () => {
-        d.customCode = { enabled: document.getElementById('st-cc-on').checked, htmlTop: document.getElementById('st-cc-top').value, htmlBottom: document.getElementById('st-cc-bot').value, js: document.getElementById('st-cc-js').value };
-        markDirty();
-      };
-      ['st-cc-on', 'st-cc-top', 'st-cc-bot', 'st-cc-js'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { el.oninput = sync; el.onchange = sync; }
-      });
-      document.getElementById('st-copy-rules').onclick = () => window.fallbackCopy(document.getElementById('st-rules').value);
-
-      const loadFbDoc = async () => {
-        if (!cmsState.fb.db || !cmsState.fb.mod) {
-          document.getElementById('st-fb-meta').textContent = 'ℹ️ חבר Firebase Config בחלון האדמין כדי לטעון מסמכי ענן';
-          return;
-        }
-        const [col, docId] = (document.getElementById('st-fb-doc-sel').value || '').split('::');
-        document.getElementById('st-fb-meta').textContent = '⏳ טוען...';
-        try {
-          const { doc, getDoc } = cmsState.fb.mod.fsMod;
-          const snap = await getDoc(doc(cmsState.fb.db, col, docId));
-          const txt = snap.exists() ? JSON.stringify(snap.data(), null, 2) : '{}';
-          document.getElementById('st-fb-area').value = txt;
-          document.getElementById('st-fb-meta').textContent = `✅ ${col}/${docId} • ${(new Blob([txt]).size / 1024).toFixed(1)} KB`;
-        } catch (err) { document.getElementById('st-fb-meta').textContent = `❌ ${err.message}`; }
-      };
-      document.getElementById('st-fb-load').onclick = loadFbDoc;
-      document.getElementById('st-fb-doc-sel').onchange = loadFbDoc;
-      document.getElementById('st-fb-fmt').onclick = () => {
-        try { document.getElementById('st-fb-area').value = JSON.stringify(JSON.parse(document.getElementById('st-fb-area').value), null, 2); }
-        catch (err) { addToast(`שגיאת JSON: ${err.message}`, 'error'); }
-      };
-      document.getElementById('st-fb-save').onclick = async () => {
-        if (!cmsState.fb.db || !cmsState.fb.mod || !isCmsAdmin()) return addToast('שמירה ישירה ל-Firebase זמינה לאדמין מחובר בלבד', 'error');
-        const [col, docId] = (document.getElementById('st-fb-doc-sel').value || '').split('::');
-        try {
-          const parsed = JSON.parse(document.getElementById('st-fb-area').value);
-          if (!confirm(`לשמור ישירות למסמך ${col}/${docId} ב-Firebase?`)) return;
-          const { doc, setDoc } = cmsState.fb.mod.fsMod;
-          await setDoc(doc(cmsState.fb.db, col, docId), parsed);
-          if (col === 'tripMhGlobal' && docId === 'cms') { cmsState.draft = mergeCms(parsed); cmsState.studioDirty = false; }
-          addToast(`🔥 ${col}/${docId} נשמר ישירות ב-Firebase!`, 'success');
-        } catch (err) { addToast(`שגיאה: ${err.message}`, 'error'); }
-      };
-      setTimeout(loadFbDoc, 60);
-    }
+    else if (tab === 'firebase') renderSiteCloudTools(body, d);
 
     else if (tab === 'json') {
       body.innerHTML = `
@@ -5796,7 +5848,7 @@ function initTripMhAdminAndCms() {
         try {
           cmsState.lastJsonRollback = JSON.parse(JSON.stringify(cmsState.draft));
           cmsState.draft = mergeCms(JSON.parse(document.getElementById('st-raw-json').value));
-          applyCmsTheme(cmsState.draft); markDirty(); addToast('✅ JSON הוחל לטיוטה — לחץ שמור ופרסם', 'success');
+          applyCmsTheme(cmsState.draft); markDirty(); addToast('✅ JSON הוחל לטיוטה. שמור במכשיר כדי להחיל את העיצוב', 'success');
         } catch (e) { addToast(`שגיאת JSON: ${e.message}`, 'error'); }
       };
       document.getElementById('st-roll-json')?.addEventListener('click', () => { cmsState.draft = cmsState.lastJsonRollback; cmsState.lastJsonRollback = null; renderStudioTab('json'); });
@@ -5807,7 +5859,7 @@ function initTripMhAdminAndCms() {
   const quickMenu = document.getElementById('cms-quick-menu');
   document.getElementById('btn-cms-admin')?.addEventListener('click', e => {
     e.stopPropagation();
-    if (!isCmsAdmin()) {
+    if (!activeAccount && !cmsState.liveEditMode) {
       updateAdminButtonUi();
       document.getElementById('modal-admin').classList.remove('hidden');
       return;
@@ -5837,47 +5889,58 @@ function initTripMhAdminAndCms() {
   document.getElementById('btn-cms-quick-firebase')?.addEventListener('click', () => openCmsStudio('firebase'));
   document.getElementById('btn-cms-open-account')?.addEventListener('click', () => { quickMenu.hidden = true; updateAdminButtonUi(); document.getElementById('modal-admin').classList.remove('hidden'); });
   document.getElementById('btn-cms-signout')?.addEventListener('click', async () => {
-    quickMenu.hidden = true;
+    quickMenu.hidden=true;
+    if (activeAccount?.busy) return;
+    if (activeAccount?.localConflict && !confirm('שינויים בלשונית הזו לא נשמרו. להמשיך בלי להוריד JSON?')) return;
+    if (cmsState.studioDirty && !confirm('לצאת בלי לשמור את טיוטת העיצוב?')) return;
+    if (fb.auth && fb.user) {
+      try { await fb.mod.signOut(fb.auth); } catch(e) { addToast(cloudError(e),'error'); return; }
+    }
     setLiveEditMode(false);
-    cmsState.localAdmin = false;
-    localStorage.removeItem(LS_LOCAL_ADMIN);
-    if (cmsState.fb.auth && cmsState.fb.mod && cmsState.fb.user) {
-      await cmsState.fb.mod.authMod.signOut(cmsState.fb.auth);
-    }
-    updateAdminButtonUi();
-    addToast('יצאת ממצב אדמין', 'neutral');
-  });
-
-  // כפתורי מודאל כניסת אדמין
-  document.getElementById('btn-admin-close')?.addEventListener('click', () => document.getElementById('modal-admin').classList.add('hidden'));
-  document.getElementById('btn-admin-local-mode')?.addEventListener('click', () => {
-    cmsState.localAdmin = true;
-    localStorage.setItem(LS_LOCAL_ADMIN, '1');
     document.getElementById('modal-admin').classList.add('hidden');
-    updateAdminButtonUi();
-    addToast('👑 מצב עריכת אדמין מקומי הופעל! לחץ על אייקון הכלים בכותרת.', 'success');
+    addToast('חזרת לסביבת העבודה במכשיר','neutral');
   });
-  document.getElementById('btn-admin-google-login')?.addEventListener('click', async () => {
-    if (!cmsState.fb.auth || !cmsState.fb.mod) return addToast('הדבק קודם Firebase Config תקין', 'error');
-    const provider = new cmsState.fb.mod.authMod.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
+  byId('btn-admin-close').onclick = () => byId('modal-admin').classList.add('hidden');
+  byId('btn-admin-local-mode').onclick = () => { byId('modal-admin').classList.add('hidden'); openCmsStudio('identity'); };
+  byId('btn-admin-google-login').onclick = async () => {
+    if (!fb.auth || !navigator.onLine) return;
+    const btn=byId('btn-admin-google-login'); btn.disabled=true;
     try {
-      await cmsState.fb.mod.authMod.signInWithPopup(cmsState.fb.auth, provider);
-      document.getElementById('modal-admin').classList.add('hidden');
-      addToast('✅ התחברת עם Google!', 'success');
-    } catch (err) {
-      if (err.code === 'auth/popup-blocked') {
-        await cmsState.fb.mod.authMod.signInWithRedirect(cmsState.fb.auth, provider);
-      } else if (err.code !== 'auth/popup-closed-by-user') {
-        addToast(`שגיאת התחברות: ${err.message}`, 'error');
-      }
-    }
-  });
-  document.getElementById('btn-admin-sync-now')?.addEventListener('click', () => pushTripDataToCloud(true));
-  document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
-    document.getElementById('modal-admin').classList.add('hidden');
-    document.getElementById('btn-cms-signout')?.click();
-  });
+      const provider = new fb.mod.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      await fb.mod.signInWithPopup(fb.auth,provider);
+      addToast('התחברת לסביבת החשבון שלך','success');
+    } catch(e) {
+      if (e.code!=='auth/popup-closed-by-user') addToast(e.code==='auth/popup-blocked'?'אפשר חלונות קופצים לדף ונסה שוב.':`לא ניתן להתחבר (${e.code || 'שגיאה'}). המצב המקומי עדיין זמין.`,'warning');
+    } finally { refreshAccountUi(); }
+  };
+  byId('btn-admin-sync-now').onclick = () => backupTrip(activeAccount,true);
+  byId('btn-admin-logout').onclick = () => byId('btn-cms-signout').click();
+  byId('tripmh-restore').onclick = () => restoreTrip(activeAccount,'current');
+  byId('tripmh-legacy').onclick = () => restoreTrip(activeAccount,'legacy');
+  byId('tripmh-resolve').onclick = () => backupTrip(activeAccount,true,true);
+  byId('tripmh-pause').onclick = () => {
+    const ctx = activeAccount;
+    if (!ctx || ctx.busy) return;
+    clearTimeout(ctx.timer);
+    if (saveAccountMeta(ctx,{enabled:false})) ctx.status='הגיבוי האוטומטי הושהה במכשיר הזה. העותק בענן לא נמחק.';
+    refreshAccountUi();
+  };
+  byId('tripmh-recovery').onclick = () => {
+    const copy = activeAccount && readLocal(recoveryKey(activeAccount));
+    if (copy) downloadBlob(copy,'tripmh_before_restore.json','application/json');
+  };
+  byId('tripmh-claim').onclick = () => {
+    const ctx = activeAccount;
+    if (!ctx || ctx.busy || ctx.localConflict) return;
+    const guest = readGuestTrip();
+    if (!confirm(`להעתיק את נתוני הטיול מהמכשיר לסביבת העבודה של ${fb.user.email || ctx.uid}? העותק במכשיר יישאר. אם כבר הפעלת גיבוי בחשבון הזה, הנתונים המועתקים ייכללו בו.`)) return;
+    const before = JSON.stringify(tripSnapshot());
+    if (!writeLocal(recoveryKey(ctx),before) || !saveAccountMeta(ctx,{tripText:JSON.stringify(guest),view:guestView(),dirty:true})) { warnTripStorage(); return; }
+    applyTripWorkspace(guest,guestView());
+    ctx.status='הטיול הועתק לסביבת החשבון במכשיר';
+    scheduleBackup();
+  };
   document.getElementById('btn-admin-save-fb')?.addEventListener('click', () => {
     const raw = (document.getElementById('admin-fb-cfg-input')?.value || '').trim();
     if (!raw) {
@@ -5888,7 +5951,7 @@ function initTripMhAdminAndCms() {
     }
     try {
       const parsed = parseFbConfigText(raw);
-      localStorage.setItem(LS_FB_CFG, JSON.stringify(parsed));
+      if (!lsSet(LS_FB_CFG, parsed)) throw new Error('הדפדפן לא מאפשר לשמור את ההגדרות');
       addToast('✅ הגדרות Firebase נשמרו — מתחבר מחדש...', 'success');
       setTimeout(() => location.reload(), 600);
     } catch (err) { addToast(`שגיאה ב-Firebase Config: ${err.message}`, 'error'); }
@@ -5902,7 +5965,7 @@ function initTripMhAdminAndCms() {
     document.getElementById('modal-legal').classList.remove('hidden');
   });
   document.getElementById('btn-legal-accept')?.addEventListener('click', () => {
-    localStorage.setItem(LS_LEGAL_ACK, '1');
+    writeLocal(LS_LEGAL_ACK, '1');
     document.getElementById('modal-legal').classList.add('hidden');
   });
   document.getElementById('btn-legal-admin')?.addEventListener('click', () => {
@@ -5933,7 +5996,7 @@ function initTripMhAdminAndCms() {
       }
     }
     cmsState.studioDirty = false;
-    await saveCmsConfig(cmsState.draft, '✅ כל שינויי הסטודיו נשמרו ופורסמו!');
+    await saveCmsConfig(cmsState.draft, '✅ שינויים נשמרו במכשיר');
     document.getElementById('cms-studio-modal').classList.add('hidden');
     updateUI();
   });
@@ -6032,6 +6095,22 @@ function initTripMhAdminAndCms() {
   updateUI();
   updateAdminButtonUi();
   initFirebaseForTripMh();
+  window.addEventListener('storage',event=>{
+    const ctx=activeAccount;
+    if (!ctx || event.key!==accountTripKey(ctx) || event.newValue===ctx.disk) return;
+    // Changes to view/backup bookkeeping alone must not invalidate the trip.
+    const next=lsGet(accountTripKey(ctx),null);
+    if (next && next.tripText===ctx.local.tripText && !ctx.localConflict) {
+      ctx.disk=event.newValue;
+      ctx.local={...next,view:ctx.local.view};
+      return;
+    }
+    ctx.localConflict=true;
+    clearTimeout(ctx.timer);
+    refreshAccountUi();
+  });
+  window.addEventListener('offline',refreshAccountUi);
+  window.addEventListener('online',()=>{ if(!cmsState.fb.auth) initFirebaseForTripMh(); else if(activeAccount) refreshPersonalSite(activeAccount); refreshAccountUi(); });
 }
 </script>
 </body>
