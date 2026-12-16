@@ -1,5 +1,5 @@
 /* TripMH offline app shell. Firebase APIs and authentication are never cached here. */
-const CACHE_NAME = 'tripmh-offline-v56';
+const CACHE_NAME = 'tripmh-offline-v57';
 const CORE = ['index.html','manifest.json','cloud-config.js','tripmh-firebase-v1.js','icon-192x192.png','icon-512x512.png'];
 const scope = new URL(self.registration.scope);
 const urls = new Map(CORE.map(asset=>[new URL(asset,scope).pathname, new URL(asset,scope).href]));
