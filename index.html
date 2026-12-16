@@ -52,8 +52,9 @@ html, body {
 
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
-html.light ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12)}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 45%,transparent);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--accent) 70%,transparent)}
+html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 45%,transparent) transparent}
 mark{background:rgba(251,191,36,.35);color:inherit;border-radius:2px;padding:0 2px}
 html.light mark{background:rgba(217,119,6,.22)}
    
@@ -243,7 +244,7 @@ html.light mark{background:rgba(217,119,6,.22)}
   background: rgba(15, 33, 56, 0.9);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(198, 151, 73, 0.55);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
   border-radius: 999px;
   padding: 5px;
   gap: 3px;
@@ -261,15 +262,15 @@ html.light mark{background:rgba(217,119,6,.22)}
   border-radius: 50%;
   border: none;
   background: transparent;
-  color: #F3D59B;
+  color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 @media (hover:hover) { .scroll-btn:hover {
-  background: #C69749;
-  color: #091525;
+  background: var(--accent);
+  color: var(--bg);
   transform: scale(1.06);
 } }
 .scroll-dock[hidden],
@@ -280,12 +281,41 @@ html.light mark{background:rgba(217,119,6,.22)}
 .scroll-dock-divider {
   width: 22px;
   height: 1px;
-  background: rgba(198, 151, 73, 0.35);
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 body:has(.modal-overlay:not(.hidden), #mobile-preview-sheet.open, #cms-live-drawer:not([hidden]), #cms-quick-menu:not([hidden])) .scroll-dock{visibility:hidden;pointer-events:none}
-.scroll-btn:focus-visible{outline:2px solid #F3D59B;outline-offset:-3px}
+.scroll-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 @media(max-width:700px){.scroll-dock{right:12px;bottom:calc(16px + env(safe-area-inset-bottom, 0px));padding:4px;background:rgba(15,33,56,.84)}}
 @media(prefers-reduced-motion:reduce){.scroll-dock,.scroll-btn{transition:none}}
+.next-dest-fab {
+  position: fixed;
+  bottom: calc(140px + env(safe-area-inset-bottom, 0px));
+  right: 24px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: rgba(15, 33, 56, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(9, 21, 37, 0.28);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.next-dest-fab[hidden] { display: none; }
+.next-dest-fab:hover { background: var(--accent); color: var(--bg); }
+.next-dest-fab:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.next-dest-fab .next-dest-count { font-weight: 800; }
+body:has(.modal-overlay:not(.hidden), #mobile-preview-sheet.open, #cms-live-drawer:not([hidden]), #cms-quick-menu:not([hidden])) .next-dest-fab{visibility:hidden;pointer-events:none}
+body.live-edit-mode .next-dest-fab{visibility:hidden;pointer-events:none}
+@media(max-width:700px){.next-dest-fab{right:12px;bottom:calc(128px + env(safe-area-inset-bottom, 0px));padding:7px 12px;font-size:12px}}
 #tripmh-account-actions:not([hidden]){display:grid}
 #tripmh-account-actions [hidden]{display:none}
 @media(max-width:360px){.header-top{flex-wrap:wrap}.header-actions{flex-wrap:wrap;min-width:0}.header-top .logo{min-width:0}}
@@ -1324,6 +1354,8 @@ body.live-edit-mode .live-edit-pencil { display: inline-flex; }
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
   </div>
+
+  <button type="button" class="next-dest-fab" id="next-dest-fab" hidden onclick="window.scrollToNextDestination()" title="כל לחיצה קופצת ליעד הבא שטרם הושלם, לפי הסדר במסלול">⏭️ ליעד הבא <span class="next-dest-count" id="next-dest-count"></span></button>
 
 <div id="global-tooltip" class="global-tooltip"></div>
 
@@ -3308,6 +3340,35 @@ window.scrollToItem = function(id) {
     }
   }, 100);
 };
+
+// כפתור "ליעד הבא": כל לחיצה מקדמת ליעד הפתוח הבא לפי הסדר במסלול, וחוזרת להתחלה בסוף הרשימה.
+// הכפתור הצף מציג את מספר היעד הבא בתור וזמין תמיד, גם אחרי גלילה.
+let lastNextDestId = null;
+function nextDestCards() {
+  const panel = document.getElementById('panel-itinerary');
+  return panel ? [...panel.querySelectorAll('.card[data-id]:not(.done)')] : [];
+}
+function refreshNextDestFab() {
+  const fab = document.getElementById('next-dest-fab');
+  if (!fab) return;
+  const onItinerary = state.activeTab === 'itinerary';
+  const cards = onItinerary ? nextDestCards() : [];
+  fab.hidden = cards.length === 0;
+  if (!cards.length) return;
+  const idx = cards.findIndex(c => c.dataset.id === lastNextDestId);
+  const nextPos = (idx + 1) % cards.length + 1;
+  document.getElementById('next-dest-count').textContent = `${nextPos}/${cards.length}`;
+}
+window.scrollToNextDestination = function() {
+  const cards = nextDestCards();
+  if (!cards.length) return;
+  const idx = cards.findIndex(c => c.dataset.id === lastNextDestId);
+  const target = cards[(idx + 1) % cards.length];
+  lastNextDestId = target.dataset.id;
+  window.scrollToItem(lastNextDestId);
+  refreshNextDestFab();
+};
+
 /* =========================================================
    MOBILE BOTTOM SHEET PREVIEW
 ========================================================= */
@@ -3690,7 +3751,7 @@ function renderPanel(items, groupKey, addLabel, addType, q) {
 <div class="panel-toolbar">
   <span class="panel-toolbar-info">${groups.size} ${unitMap[addType] || 'קבוצות'}</span>
   <div style="display:flex;align-items:center;gap:6px;">
-    ${nextUndone ? `<button type="button" class="toggle-all-btn" onclick="window.scrollToItem('${nextUndone.id}')" title="קפוץ ישירות ליעד הבא שטרם הושלם">⏭️ ליעד הבא</button>` : ''}
+    ${nextUndone ? `<button type="button" class="toggle-all-btn" onclick="window.scrollToNextDestination()" title="כל לחיצה קופצת ליעד הבא שטרם הושלם, לפי הסדר במסלול">⏭️ ליעד הבא</button>` : ''}
     <button type="button" class="toggle-all-btn${anyOpen ? ' is-open' : ''}" onclick="window.toggleAllGroups(this)" aria-expanded="${anyOpen}" title="${anyOpen ? 'סגור את כל הקבוצות בלשונית זו' : 'פתח את כל הקבוצות בלשונית זו'}">
       ${svgIcon('chevronsDown')}
       <span class="toggle-all-lbl">${anyOpen ? 'סגור הכל' : 'פתח הכל'}</span>
@@ -4050,6 +4111,7 @@ document.getElementById('count-itinerary').textContent = fi.length;
   document.getElementById('stat-booking').textContent     = state.bookedIds.size + '/' + bookingCount;
 
   updateUndoBtn();
+  refreshNextDestFab();
   if (typeof window.applyTripCmsToDom === 'function') window.applyTripCmsToDom();
   window.scrollTo({ top: scrollPos, behavior: 'instant' });
 }
@@ -4088,6 +4150,7 @@ function setTab(tab, forceScroll = false, shouldPersist = true) {
     const p = document.getElementById('panel-'+t);
     if (p) p.style.display = t === tab ? 'block' : 'none';
   });
+  refreshNextDestFab();
   if (shouldPersist) persistState();
   
   if (!forceScroll) {
@@ -4912,7 +4975,7 @@ function initTripMhAdminAndCms() {
     const online = navigator.onLine;
     const email = fb.user?.email || fb.user?.uid || '';
     byId('admin-auth-status').textContent = ctx ? `מחובר לחשבון ${email}${fb.admin ? ' (מנהל עיצוב האתר)' : ''}. הגיבוי פרטי לחשבון הזה.` :
-      'מצב מקומי. התחבר לחשבון Google כדי לגבות את הטיול, נתוני הקבצים שייבאת והגדרות האתר. התחברות בלבד לא מעלה נתונים.';
+      'מצב מקומי. התחבר לחשבון Google כדי לגבות את הטיול, נתוני הקבצים שייבאת והגדרות האתר. אחרי ההתחברות הגיבוי מופעל אוטומטית ומסתנכרן עם הענן.';
     const login = byId('btn-admin-google-login');
     login.style.display = ctx ? 'none' : 'flex';
     login.disabled = !cfg || !online || !fb.auth || googlePending;
@@ -4996,6 +5059,7 @@ function initTripMhAdminAndCms() {
     else applyTripWorkspace(readGuestTrip(),guestView());
     refreshAccountUi();
     if (activeAccount?.local.enabled && activeAccount.local.dirty) scheduleBackup();
+    else if (activeAccount && !activeAccount.local.enabled && !activeAccount.local.paused && !(activeAccount.local.revision > 0)) autoEnableCloudBackup(activeAccount);
     if (activeAccount) refreshPersonalSite(activeAccount);
   }
   async function initFirebaseForTripMh() {
@@ -5132,6 +5196,54 @@ function initTripMhAdminAndCms() {
       await writeBackup(ctx,expected);
       if (manual && byId('modal-admin').classList.contains('hidden')) addToast(ctx.status,'success');
     },manual);
+  }
+  // הפעלה אוטומטית של הגיבוי אחרי התחברות, בלי לדרוס נתונים: מכשיר חדש עם גיבוי קיים
+  // מקבל את עותק הענן; מכשיר חדש בלי גיבוי מעלה את תוכן המכשיר; מכשיר עם עותק משלו
+  // נכנס לזרימת הקונפליקט הרגילה עם בחירה מפורשת, בלי כתיבה אוטומטית על גיבוי אחר.
+  function autoEnableCloudBackup(ctx) {
+    accountWork(ctx, async () => {
+      const snap = await fb.mod.getDoc(backupRef(ctx));
+      requireCurrent(ctx);
+      const localTripText = () => { try { return JSON.stringify(normalizeTrip(JSON.parse(ctx.local.tripText))); } catch { return ''; } };
+      if (snap.exists()) {
+        const rev = revOf(snap);
+        const {trip,design} = await unpackTrip(snap.data());
+        requireCurrent(ctx);
+        if (ctx.disk == null) {
+          if (!writeLocal(recoveryKey(ctx), recoverySnapshot())) { ctx.status = 'לא ניתן לשמור עותק חירום במכשיר. הגיבוי לא הופעל.'; return; }
+          if (!saveAccountMeta(ctx,{tripText:JSON.stringify(trip),view:{},dirty:false,revision:rev,enabled:true})) return;
+          const designSaved = !design || await installBackupDesign(design);
+          applyTripWorkspace(trip);
+          ctx.status = designSaved ? 'גיבוי אוטומטי פעיל. הטיול שוחזר מהענן ✓' : 'הטיול שוחזר מהענן, אך לא ניתן לשמור את העיצוב במכשיר.';
+          return;
+        }
+        if (JSON.stringify(trip) === localTripText()) {
+          if (saveAccountMeta(ctx,{enabled:true,dirty:false,revision:rev})) ctx.status = 'גיבוי אוטומטי פעיל';
+          return;
+        }
+        if (saveAccountMeta(ctx,{enabled:true,dirty:true})) scheduleBackup();
+        return;
+      }
+      if (ctx.disk == null) {
+        const guest = readGuestTrip();
+        if (tripSections.some(k => guest.data[k].length)) {
+          writeLocal(recoveryKey(ctx), recoverySnapshot());
+          if (!saveAccountMeta(ctx,{tripText:JSON.stringify(guest),view:guestView(),enabled:true,dirty:true})) return;
+          const guestCms = lsGet(LS_CMS,null);
+          if (guestCms) await installBackupDesign(safeSiteDesign(guestCms));
+          applyTripWorkspace(guest, guestView());
+          scheduleBackup();
+          ctx.status = 'גיבוי אוטומטי פעיל. הנתונים מהמכשיר נשמרים בענן.';
+          return;
+        }
+      }
+      const localText = localTripText();
+      const hasLocalTrip = localText !== '' && localText !== JSON.stringify(emptyTrip());
+      if (saveAccountMeta(ctx,{enabled:true,dirty:ctx.local.dirty || hasLocalTrip})) {
+        ctx.status = 'גיבוי אוטומטי פעיל';
+        if (ctx.local.dirty) scheduleBackup();
+      }
+    }, false);
   }
   async function restoreTrip(ctx, mode) {
     await accountWork(ctx,async()=>{
@@ -6090,7 +6202,7 @@ function initTripMhAdminAndCms() {
     const ctx = activeAccount;
     if (!ctx || ctx.busy) return;
     clearTimeout(ctx.timer);
-    if (saveAccountMeta(ctx,{enabled:false})) ctx.status='הגיבוי האוטומטי הושהה במכשיר הזה. העותק בענן לא נמחק.';
+    if (saveAccountMeta(ctx,{enabled:false,paused:true})) ctx.status='הגיבוי האוטומטי הושהה במכשיר הזה. העותק בענן לא נמחק.';
     refreshAccountUi();
   };
   byId('tripmh-recovery').onclick = () => {
